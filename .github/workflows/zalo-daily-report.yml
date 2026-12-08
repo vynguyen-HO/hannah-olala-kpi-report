@@ -1,15 +1,20 @@
 name: Zalo - gửi report hằng ngày
 
-# Gửi ngay sau lần cập nhật report ĐẦU TIÊN trong ngày (commit "Update report dd/mm/yyyy").
-# Các lần cập nhật sau trong cùng ngày không gửi lại. Có thể bấm chạy tay (Run workflow).
+# Gửi report vào nhóm Zalo mỗi ngày 1 lần, lúc 10h sáng (giờ VN).
+#  - 10h mà report đã cập nhật trong ngày → gửi luôn.
+#  - 10h mà report chưa cập nhật → không gửi số cũ; gửi ngay khi report cập nhật (commit "Update report ...").
+#  - Report cập nhật trước 10h → chờ tới 10h mới gửi.
+# Bấm chạy tay (Run workflow) để gửi ngay, bỏ qua các điều kiện trên.
 on:
+  schedule:
+    - cron: '45 2 * * *'   # 09:45 VN, bước đầu sẽ chờ tới đúng 10:00
   push:
     branches: [main]
     paths: [index.html]
   workflow_dispatch:
     inputs:
       force:
-        description: Gửi dù hôm nay đã gửi rồi
+        description: Gửi ngay, bỏ qua giờ gửi và việc hôm nay đã gửi chưa
         type: boolean
         default: true
       photo_urls:
@@ -24,27 +29,43 @@ concurrency:
 permissions:
   contents: write
 
+env:
+  TZ: Asia/Ho_Chi_Minh
+  SEND_AT: '1000'   # giờ gửi HHMM
+
 jobs:
   send:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      TZ: Asia/Ho_Chi_Minh
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 50
 
-      - name: Kiểm tra đã gửi hôm nay chưa
+      - name: Lịch 10h → chờ tới đúng giờ
+        if: github.event_name == 'schedule'
+        run: |
+          TARGET=$(date -d "today ${SEND_AT:0:2}:${SEND_AT:2:2}" +%s); NOW=$(date +%s)
+          if [ "$NOW" -lt "$TARGET" ]; then echo "Chờ $((TARGET-NOW))s tới ${SEND_AT:0:2}:${SEND_AT:2:2}"; sleep $((TARGET-NOW)); fi
+          git pull -q --ff-only origin main || true
+
+      - name: Có gửi không?
         id: check
         run: |
+          TODAY=$(date +%Y%m%d)
+          echo "today=$TODAY" >> "$GITHUB_OUTPUT"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" = "true" ]; then
-            echo "send=true" >> "$GITHUB_OUTPUT"; exit 0
+            echo "Chạy tay: gửi ngay"; echo "send=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          TODAY=$(date +%Y-%m-%d)
-          COUNT=$(git log --since="${TODAY}T00:00:00+07:00" --grep='^Update report' --format=%h | wc -l)
-          echo "Số lần cập nhật report hôm nay: $COUNT"
-          if [ "$COUNT" -eq 1 ]; then echo "send=true" >> "$GITHUB_OUTPUT"; else echo "send=false" >> "$GITHUB_OUTPUT"; fi
+          SENT=false
+          if git fetch -q --depth 1 origin zalo-snapshots 2>/dev/null && git cat-file -e "FETCH_HEAD:sent-$TODAY" 2>/dev/null; then SENT=true; fi
+          UPDATED=$(git log --since="$(date +%Y-%m-%d)T00:00:00+07:00" --grep='^Update report' --format=%h | wc -l)
+          NOW=$(date +%H%M)
+          echo "Đã gửi hôm nay: $SENT | Số lần report cập nhật hôm nay: $UPDATED | Bây giờ: $NOW"
+          if [ "$SENT" = true ]; then echo "→ Hôm nay đã gửi, bỏ qua"; echo "send=false" >> "$GITHUB_OUTPUT"
+          elif [ "$UPDATED" -eq 0 ]; then echo "→ Report hôm nay chưa cập nhật, chờ lần cập nhật"; echo "send=false" >> "$GITHUB_OUTPUT"
+          elif [ "$NOW" -lt "$SEND_AT" ]; then echo "→ Chưa tới giờ gửi, lịch 10h sẽ gửi"; echo "send=false" >> "$GITHUB_OUTPUT"
+          else echo "→ Gửi"; echo "send=true" >> "$GITHUB_OUTPUT"; fi
 
       - uses: actions/setup-node@v4
         if: steps.check.outputs.send == 'true'
@@ -61,27 +82,24 @@ jobs:
         if: steps.check.outputs.send == 'true'
         run: node scripts/zalo-report.mjs screenshot shots
 
-      - name: Đưa ảnh lên nhánh zalo-snapshots
-        if: steps.check.outputs.send == 'true'
-        id: upload
-        run: |
-          STAMP="$(date +%Y%m%d-%H%M%S)"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p /tmp/snap && cd /tmp/snap
-          git init -q && git checkout -q -b zalo-snapshots
-          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
-          if git fetch -q --depth 1 origin zalo-snapshots; then git reset -q --soft FETCH_HEAD; fi
-          cp "$GITHUB_WORKSPACE/shots/full.jpg" "$STAMP-full.jpg"
-          cp "$GITHUB_WORKSPACE/shots/top.jpg" "$STAMP-top.jpg"
-          git add "$STAMP-full.jpg" "$STAMP-top.jpg" && git commit -qm "Snapshot $STAMP" && git push -q origin zalo-snapshots
-          BASE="https://raw.githubusercontent.com/${{ github.repository }}/zalo-snapshots"
-          echo "url=$BASE/$STAMP-full.jpg,$BASE/$STAMP-top.jpg" >> "$GITHUB_OUTPUT"
-
       - name: Gửi Zalo
         if: steps.check.outputs.send == 'true'
         env:
           ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
           ZALO_CHAT_ID: ${{ secrets.ZALO_CHAT_ID }}
           ZALO_API_BASE: ${{ vars.ZALO_API_BASE }}
-        run: node scripts/zalo-report.mjs send "${{ inputs.photo_urls || steps.upload.outputs.url }}"
+        run: node scripts/zalo-report.mjs send "${{ inputs.photo_urls }}"
+
+      - name: Ghi nhận đã gửi hôm nay (nhánh zalo-snapshots)
+        if: steps.check.outputs.send == 'true'
+        run: |
+          T=${{ steps.check.outputs.today }}
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/snap && cd /tmp/snap
+          git init -q && git checkout -q -b zalo-snapshots
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin zalo-snapshots; then git reset -q --soft FETCH_HEAD; fi
+          cp "$GITHUB_WORKSPACE/shots/top.jpg" "$T-$(date +%H%M%S).jpg"
+          date '+%Y-%m-%d %H:%M:%S' > "sent-$T"
+          git add . && git commit -qm "Đã gửi report $T" && git push -q origin zalo-snapshots
