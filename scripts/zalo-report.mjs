@@ -13,6 +13,18 @@ const CHAT_ID_FILE = 'zalo-chat-id.txt';
 const CHAT_ID = process.env.ZALO_CHAT_ID || (existsSync(CHAT_ID_FILE) ? readFileSync(CHAT_ID_FILE, 'utf8').trim() : '');
 const REPORT_URL = process.env.REPORT_URL || 'https://vynguyen-ho.github.io/hannah-olala-kpi-report/';
 
+async function upload(method, fields, fileField, filePath) {
+  const form = new FormData();
+  for (const [k, v] of Object.entries(fields)) form.append(k, String(v));
+  form.append(fileField, new Blob([readFileSync(filePath)], { type: 'image/jpeg' }), path.basename(filePath));
+  const res = await fetch(`${API_BASE}/bot${TOKEN}/${method}`, { method: 'POST', body: form });
+  const text = await res.text();
+  let json;
+  try { json = JSON.parse(text); } catch { json = { raw: text }; }
+  console.log(`${method} (upload file) -> HTTP ${res.status}: ${JSON.stringify(json).slice(0, 500)}`);
+  return { ok: res.ok && json.ok !== false, json };
+}
+
 async function call(method, body) {
   if (!TOKEN) throw new Error('Thiếu secret ZALO_BOT_TOKEN');
   const res = await fetch(`${API_BASE}/bot${TOKEN}/${method}`, {
@@ -39,12 +51,20 @@ function reportDate() {
 // Chụp 2 ảnh JPEG vào thư mục out: full.jpg (cả trang) và top.jpg (phần đầu, tỉ lệ gần màn hình điện thoại)
 async function screenshot(out) {
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 2 });
+  const page = await browser.newPage({ viewport: { width: 476, height: 932 }, deviceScaleFactor: 2 });
   await page.goto(pathToFileURL(path.resolve('index.html')).href, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1500); // chờ biểu đồ vẽ xong
   mkdirSync(out, { recursive: true });
   await page.screenshot({ path: path.join(out, 'full.jpg'), fullPage: true, type: 'jpeg', quality: 85 });
-  await page.screenshot({ path: path.join(out, 'top.jpg'), type: 'jpeg', quality: 85 });
+  // top.jpg: từ đầu trang tới trước biểu đồ "TREND GMV" (giống ảnh gửi nhóm thường ngày)
+  const cut = await page.evaluate(() => {
+    const el = [...document.querySelectorAll('body *')].find(e => /^\s*TREND GMV/i.test(e.textContent) && e.children.length === 0);
+    return el ? Math.round(el.getBoundingClientRect().top + window.scrollY - 8) : 0;
+  });
+  await page.screenshot({
+    path: path.join(out, 'top.jpg'), type: 'jpeg', quality: 85,
+    ...(cut > 300 ? { clip: { x: 0, y: 0, width: 476, height: cut }, fullPage: true } : {}),
+  });
   await browser.close();
   console.log('Đã chụp', out);
 }
@@ -54,6 +74,13 @@ async function send(photoUrls) {
   if (!CHAT_ID) throw new Error('Chưa có chat id: thêm bot vào nhóm và nhắn 1 tin, workflow "Zalo - lấy chat id" sẽ tự lưu.');
   const caption = `Update pfm MTD ${reportDate()}\nLink report: ${REPORT_URL}`;
   const urls = String(photoUrls || '').split(',').filter(Boolean);
+  // 1) tải thẳng file ảnh (nếu có thư mục shots)
+  for (const f of ['shots/top.jpg', 'shots/full.jpg']) {
+    if (!existsSync(f)) continue;
+    const up = await upload('sendPhoto', { chat_id: CHAT_ID, caption }, 'photo', f);
+    if (up.ok) return;
+  }
+  // 2) gửi bằng link ảnh
   for (const url of urls) {
     const photo = await call('sendPhoto', { chat_id: CHAT_ID, photo: url, caption });
     if (photo.ok) return;
