@@ -1,0 +1,81 @@
+name: Zalo - gửi report hằng ngày
+
+# Gửi ngay sau lần cập nhật report ĐẦU TIÊN trong ngày (commit "Update report dd/mm/yyyy").
+# Các lần cập nhật sau trong cùng ngày không gửi lại. Có thể bấm chạy tay (Run workflow).
+on:
+  push:
+    branches: [main]
+    paths: [index.html]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Gửi dù hôm nay đã gửi rồi
+        type: boolean
+        default: true
+
+concurrency:
+  group: zalo-daily-report
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Asia/Ho_Chi_Minh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+
+      - name: Kiểm tra đã gửi hôm nay chưa
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" = "true" ]; then
+            echo "send=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          TODAY=$(date +%Y-%m-%d)
+          COUNT=$(git log --since="${TODAY}T00:00:00+07:00" --grep='^Update report' --format=%h | wc -l)
+          echo "Số lần cập nhật report hôm nay: $COUNT"
+          if [ "$COUNT" -eq 1 ]; then echo "send=true" >> "$GITHUB_OUTPUT"; else echo "send=false" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.send == 'true'
+        with:
+          node-version: 20
+
+      - name: Cài trình duyệt
+        if: steps.check.outputs.send == 'true'
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Chụp report
+        if: steps.check.outputs.send == 'true'
+        run: node scripts/zalo-report.mjs screenshot report.png
+
+      - name: Đưa ảnh lên nhánh zalo-snapshots
+        if: steps.check.outputs.send == 'true'
+        id: upload
+        run: |
+          FILE="$(date +%Y%m%d-%H%M%S).png"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/snap && cd /tmp/snap
+          git init -q && git checkout -q -b zalo-snapshots
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin zalo-snapshots; then git reset -q --soft FETCH_HEAD; fi
+          cp "$GITHUB_WORKSPACE/report.png" "$FILE"
+          git add "$FILE" && git commit -qm "Snapshot $FILE" && git push -q origin zalo-snapshots
+          echo "url=https://raw.githubusercontent.com/${{ github.repository }}/zalo-snapshots/$FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Gửi Zalo
+        if: steps.check.outputs.send == 'true'
+        env:
+          ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
+          ZALO_CHAT_ID: ${{ secrets.ZALO_CHAT_ID }}
+          ZALO_API_BASE: ${{ vars.ZALO_API_BASE }}
+        run: node scripts/zalo-report.mjs send "${{ steps.upload.outputs.url }}"

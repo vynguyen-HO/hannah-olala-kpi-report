@@ -1,0 +1,20 @@
+name: Zalo - lấy chat id
+
+# Chạy tay 1 lần: nhắn 1 tin trong nhóm có bot, rồi bấm Run workflow.
+# Log sẽ in ra CHAT ID của nhóm, copy vào secret ZALO_CHAT_ID.
+on:
+  workflow_dispatch:
+
+jobs:
+  chats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save playwright@1
+      - env:
+          ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
+          ZALO_API_BASE: ${{ vars.ZALO_API_BASE }}
+        run: node scripts/zalo-report.mjs chats
