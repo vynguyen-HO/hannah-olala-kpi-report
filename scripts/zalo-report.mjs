@@ -3,13 +3,14 @@
 //   node scripts/zalo-report.mjs send <photoUrl>
 //   node scripts/zalo-report.mjs chats           (liệt kê chat id bot đã nhận tin)
 import { chromium } from 'playwright';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const API_BASE = (process.env.ZALO_API_BASE || 'https://bot-api.zaloplatforms.com').replace(/\/$/, '');
 const TOKEN = process.env.ZALO_BOT_TOKEN;
-const CHAT_ID = process.env.ZALO_CHAT_ID;
+const CHAT_ID_FILE = 'zalo-chat-id.txt';
+const CHAT_ID = process.env.ZALO_CHAT_ID || (existsSync(CHAT_ID_FILE) ? readFileSync(CHAT_ID_FILE, 'utf8').trim() : '');
 const REPORT_URL = process.env.REPORT_URL || 'https://vynguyen-ho.github.io/hannah-olala-kpi-report/';
 
 async function call(method, body) {
@@ -46,7 +47,7 @@ async function screenshot(out) {
 }
 
 async function send(photoUrl) {
-  if (!CHAT_ID) throw new Error('Thiếu secret ZALO_CHAT_ID (chạy workflow "Zalo - lấy chat id" để lấy)');
+  if (!CHAT_ID) throw new Error('Chưa có chat id: thêm bot vào nhóm và nhắn 1 tin, workflow "Zalo - lấy chat id" sẽ tự lưu.');
   const caption = `Update pfm MTD ${reportDate()}\nLink report: ${REPORT_URL}`;
   const photo = await call('sendPhoto', { chat_id: CHAT_ID, photo: photoUrl, caption });
   if (photo.ok) return;
@@ -55,7 +56,8 @@ async function send(photoUrl) {
   if (!msg.ok) throw new Error('Zalo Bot từ chối tin nhắn, xem log phía trên.');
 }
 
-async function chats() {
+// save = true: nếu thấy chat nhóm thì ghi chat id vào zalo-chat-id.txt
+async function chats(save) {
   await call('getMe');
   const { json } = await call('getUpdates', { timeout: 0 });
   const list = [].concat(json.result || []);
@@ -67,9 +69,17 @@ async function chats() {
   }
   if (!seen.size) console.log('Chưa thấy chat nào. Hãy nhắn 1 tin cho bot (hoặc trong nhóm có bot) rồi chạy lại ngay.');
   for (const [id, c] of seen) console.log(`CHAT ID: ${id}  | loại: ${c.chat_type || c.type || '?'} | tên: ${c.display_name || c.title || c.name || ''}`);
+  if (!save) return;
+  const groups = [...seen.values()].filter(c => /group/i.test(String(c.chat_type || c.type || '')));
+  if (groups.length) {
+    writeFileSync(CHAT_ID_FILE, String(groups[groups.length - 1].id) + '\n');
+    console.log('Đã lưu chat id nhóm vào', CHAT_ID_FILE);
+  } else if (seen.size) {
+    console.log('Mới thấy chat riêng, chưa thấy nhóm. Thêm bot vào nhóm rồi nhắn 1 tin trong nhóm.');
+  }
 }
 
 const [cmd, arg] = process.argv.slice(2);
-const run = { screenshot: () => screenshot(arg || 'report.png'), send: () => send(arg), chats }[cmd];
+const run = { screenshot: () => screenshot(arg || 'report.png'), send: () => send(arg), chats: () => chats(arg === '--save') }[cmd];
 if (!run) { console.error('Lệnh: screenshot <out> | send <photoUrl> | chats'); process.exit(1); }
 run().catch(e => { console.error(e.message); process.exit(1); });

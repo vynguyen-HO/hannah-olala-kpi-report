@@ -1,20 +1,63 @@
 name: Zalo - lấy chat id
 
-# Chạy tay 1 lần: nhắn 1 tin trong nhóm có bot, rồi bấm Run workflow.
-# Log sẽ in ra CHAT ID của nhóm, copy vào secret ZALO_CHAT_ID.
+# Tự chạy mỗi 10 phút cho tới khi bot nhận được tin trong nhóm Zalo.
+# Thấy nhóm → lưu chat id vào zalo-chat-id.txt, gửi thử report, rồi tự tắt lịch.
+# Muốn lấy lại (đổi nhóm): xoá zalo-chat-id.txt, bật lại workflow này trong tab Actions.
 on:
+  schedule:
+    - cron: '*/10 * * * *'
   workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: zalo-get-chat-id
+  cancel-in-progress: false
 
 jobs:
   chats:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
+
+      - name: Đã có chat id thì tắt lịch
+        id: have
+        run: |
+          if [ -s zalo-chat-id.txt ]; then
+            echo "Đã có chat id: $(cat zalo-chat-id.txt)"
+            gh workflow disable "${{ github.workflow }}" --repo "${{ github.repository }}" || true
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v4
+        if: steps.have.outputs.done != 'true'
         with:
           node-version: 20
-      - run: npm install --no-save playwright@1
-      - env:
+
+      - name: Hỏi Zalo bot các tin đã nhận
+        if: steps.have.outputs.done != 'true'
+        env:
           ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
           ZALO_API_BASE: ${{ vars.ZALO_API_BASE }}
-        run: node scripts/zalo-report.mjs chats
+        run: |
+          npm install --no-save playwright@1
+          node scripts/zalo-report.mjs chats --save
+
+      - name: Lưu chat id, gửi thử, tắt lịch
+        if: steps.have.outputs.done != 'true' && hashFiles('zalo-chat-id.txt') != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add zalo-chat-id.txt
+          git commit -m "Lưu chat id nhóm Zalo"
+          git pull --rebase -q origin main
+          git push -q origin HEAD:main
+          gh workflow run zalo-daily-report.yml --repo "${{ github.repository }}" --ref main -f force=true
+          gh workflow disable "${{ github.workflow }}" --repo "${{ github.repository }}" || true
