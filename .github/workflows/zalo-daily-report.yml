@@ -12,6 +12,10 @@ on:
         description: Gửi dù hôm nay đã gửi rồi
         type: boolean
         default: true
+      photo_urls:
+        description: (Kiểm tra) link ảnh thay thế, cách nhau dấu phẩy
+        type: string
+        default: ''
 
 concurrency:
   group: zalo-daily-report
@@ -80,4 +84,4 @@ jobs:
           ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
           ZALO_CHAT_ID: ${{ secrets.ZALO_CHAT_ID }}
           ZALO_API_BASE: ${{ vars.ZALO_API_BASE }}
-        run: node scripts/zalo-report.mjs send "${{ steps.upload.outputs.url }}"
+        run: node scripts/zalo-report.mjs send "${{ inputs.photo_urls || steps.upload.outputs.url }}"
