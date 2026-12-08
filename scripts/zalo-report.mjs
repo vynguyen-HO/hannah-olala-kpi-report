@@ -59,14 +59,18 @@ async function send(photoUrl) {
 // save = true: nếu thấy chat nhóm thì ghi chat id vào zalo-chat-id.txt
 async function chats(save) {
   await call('getMe');
-  const { json } = await call('getUpdates', { timeout: 0 });
-  const list = [].concat(json.result || []);
+  // Zalo chỉ trả tin đến trong lúc đang chờ → chờ liên tục tới POLL_MINUTES phút
+  const until = Date.now() + Number(process.env.POLL_MINUTES || 0.5) * 60e3;
   const seen = new Map();
-  for (const u of list) {
-    const msg = u.message || u.result?.message || u;
-    const chat = msg && msg.chat;
-    if (chat && chat.id && !seen.has(chat.id)) seen.set(chat.id, chat);
-  }
+  do {
+    const { json } = await call('getUpdates', { timeout: 30 });
+    for (const u of [].concat(json.result || [])) {
+      const msg = u.message || u.result?.message || u;
+      const chat = msg && msg.chat;
+      if (chat && chat.id && !seen.has(chat.id)) seen.set(chat.id, chat);
+    }
+    if ([...seen.values()].some(c => /group/i.test(String(c.chat_type || c.type || '')))) break;
+  } while (Date.now() < until);
   if (!seen.size) console.log('Chưa thấy chat nào. Hãy nhắn 1 tin cho bot (hoặc trong nhóm có bot) rồi chạy lại ngay.');
   for (const [id, c] of seen) console.log(`CHAT ID: ${id}  | loại: ${c.chat_type || c.type || '?'} | tên: ${c.display_name || c.title || c.name || ''}`);
   if (!save) return;

@@ -19,7 +19,7 @@ concurrency:
 jobs:
   chats:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -46,6 +46,7 @@ jobs:
         env:
           ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
           ZALO_API_BASE: ${{ vars.ZALO_API_BASE }}
+          POLL_MINUTES: ${{ github.event_name == 'workflow_dispatch' && '6' || '1' }}
         run: |
           npm install --no-save playwright@1
           node scripts/zalo-report.mjs chats --save
