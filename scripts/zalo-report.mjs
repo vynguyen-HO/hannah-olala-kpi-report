@@ -3,7 +3,7 @@
 //   node scripts/zalo-report.mjs send <photoUrl>
 //   node scripts/zalo-report.mjs chats           (liệt kê chat id bot đã nhận tin)
 import { chromium } from 'playwright';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 
@@ -36,23 +36,30 @@ function reportDate() {
   return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
 }
 
+// Chụp 2 ảnh JPEG vào thư mục out: full.jpg (cả trang) và top.jpg (phần đầu, tỉ lệ gần màn hình điện thoại)
 async function screenshot(out) {
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 430, height: 900 }, deviceScaleFactor: 2 });
+  const page = await browser.newPage({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 2 });
   await page.goto(pathToFileURL(path.resolve('index.html')).href, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1500); // chờ biểu đồ vẽ xong
-  await page.screenshot({ path: out, fullPage: true });
+  mkdirSync(out, { recursive: true });
+  await page.screenshot({ path: path.join(out, 'full.jpg'), fullPage: true, type: 'jpeg', quality: 85 });
+  await page.screenshot({ path: path.join(out, 'top.jpg'), type: 'jpeg', quality: 85 });
   await browser.close();
   console.log('Đã chụp', out);
 }
 
-async function send(photoUrl) {
+// photoUrls: 1 hoặc nhiều link ảnh cách nhau bởi dấu phẩy, thử lần lượt tới khi Zalo nhận
+async function send(photoUrls) {
   if (!CHAT_ID) throw new Error('Chưa có chat id: thêm bot vào nhóm và nhắn 1 tin, workflow "Zalo - lấy chat id" sẽ tự lưu.');
   const caption = `Update pfm MTD ${reportDate()}\nLink report: ${REPORT_URL}`;
-  const photo = await call('sendPhoto', { chat_id: CHAT_ID, photo: photoUrl, caption });
-  if (photo.ok) return;
+  const urls = String(photoUrls || '').split(',').filter(Boolean);
+  for (const url of urls) {
+    const photo = await call('sendPhoto', { chat_id: CHAT_ID, photo: url, caption });
+    if (photo.ok) return;
+  }
   console.log('Gửi ảnh không được, gửi tin nhắn kèm link thay thế.');
-  const msg = await call('sendMessage', { chat_id: CHAT_ID, text: `${caption}\nẢnh report: ${photoUrl}` });
+  const msg = await call('sendMessage', { chat_id: CHAT_ID, text: urls.length ? `${caption}\nẢnh report: ${urls[0]}` : caption });
   if (!msg.ok) throw new Error('Zalo Bot từ chối tin nhắn, xem log phía trên.');
 }
 
@@ -84,6 +91,6 @@ async function chats(save) {
 }
 
 const [cmd, arg] = process.argv.slice(2);
-const run = { screenshot: () => screenshot(arg || 'report.png'), send: () => send(arg), chats: () => chats(arg === '--save') }[cmd];
+const run = { screenshot: () => screenshot(arg || 'shots'), send: () => send(arg), chats: () => chats(arg === '--save') }[cmd];
 if (!run) { console.error('Lệnh: screenshot <out> | send <photoUrl> | chats'); process.exit(1); }
 run().catch(e => { console.error(e.message); process.exit(1); });

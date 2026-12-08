@@ -55,22 +55,24 @@ jobs:
 
       - name: Chụp report
         if: steps.check.outputs.send == 'true'
-        run: node scripts/zalo-report.mjs screenshot report.png
+        run: node scripts/zalo-report.mjs screenshot shots
 
       - name: Đưa ảnh lên nhánh zalo-snapshots
         if: steps.check.outputs.send == 'true'
         id: upload
         run: |
-          FILE="$(date +%Y%m%d-%H%M%S).png"
+          STAMP="$(date +%Y%m%d-%H%M%S)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p /tmp/snap && cd /tmp/snap
           git init -q && git checkout -q -b zalo-snapshots
           git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           if git fetch -q --depth 1 origin zalo-snapshots; then git reset -q --soft FETCH_HEAD; fi
-          cp "$GITHUB_WORKSPACE/report.png" "$FILE"
-          git add "$FILE" && git commit -qm "Snapshot $FILE" && git push -q origin zalo-snapshots
-          echo "url=https://raw.githubusercontent.com/${{ github.repository }}/zalo-snapshots/$FILE" >> "$GITHUB_OUTPUT"
+          cp "$GITHUB_WORKSPACE/shots/full.jpg" "$STAMP-full.jpg"
+          cp "$GITHUB_WORKSPACE/shots/top.jpg" "$STAMP-top.jpg"
+          git add "$STAMP-full.jpg" "$STAMP-top.jpg" && git commit -qm "Snapshot $STAMP" && git push -q origin zalo-snapshots
+          BASE="https://raw.githubusercontent.com/${{ github.repository }}/zalo-snapshots"
+          echo "url=$BASE/$STAMP-full.jpg,$BASE/$STAMP-top.jpg" >> "$GITHUB_OUTPUT"
 
       - name: Gửi Zalo
         if: steps.check.outputs.send == 'true'
