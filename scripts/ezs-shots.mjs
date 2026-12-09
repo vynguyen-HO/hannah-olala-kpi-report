@@ -63,9 +63,6 @@ if (todo.length) {
       // Bảng co theo nội dung (không giãn hết chiều ngang màn hình) để các cột sát nhau
       await el.evaluate((w, s) => {
         w.style.width = 'max-content'; w.style.maxWidth = 'none';
-        // Tên kênh in đậm, có màu ở đầu tiêu đề bảng: "SHOPEE · PFM BY CREATOR"
-        const h = w.querySelector('h3 span');
-        if (h) h.innerHTML = `<b style="color:${s.color};font-weight:800;font-size:1.35em;letter-spacing:.04em">${s.label}</b><span style="opacity:.5"> · </span>` + h.innerHTML;
         const sc = w.querySelector('.tscroll'); if (sc) sc.style.overflow = 'visible';
         const t = w.querySelector('table');
         if (t) {
