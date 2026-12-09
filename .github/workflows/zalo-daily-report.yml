@@ -19,6 +19,14 @@ on:
         description: Gửi ngay, bỏ qua giờ gửi và việc hôm nay đã gửi chưa
         type: boolean
         default: true
+      chat_id:
+        description: (Gửi thử) chat id nhóm nhận thay cho nhóm chính, vd nhóm test zgr-4db1554d8120687e3131
+        type: string
+        default: ''
+      ezs:
+        description: Gửi kèm 2 bảng EZS Dashboard (Creator TikTok, PFM theo ID kênh Shopee)
+        type: boolean
+        default: false
       photo_urls:
         description: (Kiểm tra) link ảnh thay thế, cách nhau dấu phẩy
         type: string
@@ -85,16 +93,29 @@ jobs:
         if: steps.check.outputs.send == 'true'
         run: node scripts/zalo-report.mjs screenshot shots
 
+      - name: Chụp bảng EZS Dashboard
+        # Chạy tay: theo ô "ezs". Hằng ngày: chỉ khi repo có file ezs-daily.on
+        if: steps.check.outputs.send == 'true' && (inputs.ezs || (github.event_name != 'workflow_dispatch' && hashFiles('ezs-daily.on') != ''))
+        continue-on-error: true
+        env:
+          EZS_KEY_TIKTOK: ${{ secrets.EZS_KEY_TIKTOK }}
+          EZS_KEY_SHOPEE: ${{ secrets.EZS_KEY_SHOPEE }}
+          EZS_KEY_COMMON: ${{ secrets.EZS_KEY_COMMON }}
+        run: |
+          git clone -q --depth 1 https://github.com/vynguyen-HO/ezs-dashboard.git /tmp/ezs
+          node scripts/ezs-shots.mjs /tmp/ezs shots
+
       - name: Gửi Zalo
         if: steps.check.outputs.send == 'true'
         env:
           ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
           ZALO_CHAT_ID: ${{ secrets.ZALO_CHAT_ID }}
           ZALO_API_BASE: ${{ vars.ZALO_API_BASE }}
+          ZALO_CHAT_ID_OVERRIDE: ${{ inputs.chat_id }}
         run: node scripts/zalo-report.mjs send "${{ inputs.photo_urls }}"
 
       - name: Ghi nhận đã gửi hôm nay (nhánh zalo-snapshots)
-        if: steps.check.outputs.send == 'true'
+        if: steps.check.outputs.send == 'true' && inputs.chat_id == ''
         run: |
           T=${{ steps.check.outputs.today }}
           git config --global user.name "github-actions[bot]"

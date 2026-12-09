@@ -11,7 +11,7 @@ const API_BASE = (process.env.ZALO_API_BASE || 'https://bot-api.zaloplatforms.co
 const TOKEN = process.env.ZALO_BOT_TOKEN;
 const CHAT_ID_FILE = 'zalo-chat-id.txt';
 // File trong repo được ưu tiên (đổi nhóm chỉ cần sửa file), secret ZALO_CHAT_ID là dự phòng
-const CHAT_ID = (existsSync(CHAT_ID_FILE) ? readFileSync(CHAT_ID_FILE, 'utf8').trim() : '') || process.env.ZALO_CHAT_ID || '';
+const CHAT_ID = process.env.ZALO_CHAT_ID_OVERRIDE || (existsSync(CHAT_ID_FILE) ? readFileSync(CHAT_ID_FILE, 'utf8').trim() : '') || process.env.ZALO_CHAT_ID || '';
 const REPORT_URL = process.env.REPORT_URL || 'https://vynguyen-ho.github.io/hannah-olala-kpi-report/';
 
 async function upload(method, fields, fileField, filePath) {
@@ -79,7 +79,7 @@ async function send(photoUrls) {
   for (const f of ['shots/top.jpg', 'shots/full.jpg']) {
     if (!existsSync(f)) continue;
     const up = await upload('sendPhoto', { chat_id: CHAT_ID, caption }, 'photo', f);
-    if (up.ok) return;
+    if (up.ok) return sendExtras();
   }
   // 2) gửi bằng link ảnh
   for (const url of urls) {
@@ -89,6 +89,19 @@ async function send(photoUrls) {
   console.log('Gửi ảnh không được, gửi tin nhắn kèm link thay thế.');
   const msg = await call('sendMessage', { chat_id: CHAT_ID, text: urls.length ? `${caption}\nẢnh report: ${urls[0]}` : caption });
   if (!msg.ok) throw new Error('Zalo Bot từ chối tin nhắn, xem log phía trên.');
+}
+
+// Ảnh gửi kèm sau report chính (bảng EZS Dashboard), lỗi ảnh nào thì bỏ qua ảnh đó
+const EXTRAS = [
+  ['shots/ezs-1-tiktok-creator.jpg', 'PFM Creator TikTok MTD'],
+  ['shots/ezs-2-shopee-id.jpg', 'PFM theo ID kênh Shopee MTD'],
+];
+async function sendExtras() {
+  for (const [f, title] of EXTRAS) {
+    if (!existsSync(f)) continue;
+    const up = await upload('sendPhoto', { chat_id: CHAT_ID, caption: `${title} ${reportDate()}` }, 'photo', f);
+    if (!up.ok) console.log('Không gửi được', f);
+  }
 }
 
 // save = true: nếu thấy chat nhóm thì ghi chat id vào zalo-chat-id.txt
