@@ -93,13 +93,13 @@ async function send(photoUrls) {
 
 // Ảnh gửi kèm sau report chính (bảng EZS Dashboard), lỗi ảnh nào thì bỏ qua ảnh đó
 const EXTRAS = [
-  ['shots/ezs-1-tiktok-creator.jpg', 'PFM Creator TikTok MTD'],
-  ['shots/ezs-2-shopee-id.jpg', 'PFM theo ID kênh Shopee MTD'],
+  ['shots/ezs-1-tiktok-creator.jpg', d => `🎵 TIKTOK 🎵\nPFM by Creator · MTD ${d}`],
+  ['shots/ezs-2-shopee-id.jpg', d => `🛒 SHOPEE 🛒\nPFM by Creator (ID kênh) · MTD ${d}`],
 ];
 async function sendExtras() {
   for (const [f, title] of EXTRAS) {
     if (!existsSync(f)) continue;
-    const up = await upload('sendPhoto', { chat_id: CHAT_ID, caption: `${title} ${reportDate()}` }, 'photo', f);
+    const up = await upload('sendPhoto', { chat_id: CHAT_ID, caption: title(reportDate()) }, 'photo', f);
     if (!up.ok) console.log('Không gửi được', f);
   }
 }

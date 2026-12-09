@@ -60,6 +60,18 @@ if (todo.length) {
     try {
       await el.waitFor({ timeout: 60000 });
       await page.waitForTimeout(800);
+      // Bảng co theo nội dung (không giãn hết chiều ngang màn hình) để các cột sát nhau
+      await el.evaluate(w => {
+        w.style.width = 'max-content'; w.style.maxWidth = 'none';
+        const sc = w.querySelector('.tscroll'); if (sc) sc.style.overflow = 'visible';
+        const t = w.querySelector('table');
+        if (t) {
+          t.style.tableLayout = 'auto'; t.style.width = 'auto'; t.style.minWidth = '0';
+          t.querySelectorAll('colgroup').forEach(c => c.remove());
+          t.querySelectorAll('th,td').forEach(c => { c.style.width = 'auto'; c.style.paddingLeft = '14px'; c.style.paddingRight = '14px'; c.style.whiteSpace = 'nowrap'; });
+        }
+      });
+      await page.waitForTimeout(200);
       await el.screenshot({ path: path.join(out, s.file), type: 'jpeg', quality: 88 });
       console.log('Đã chụp', s.file);
     } catch (e) { console.log(`Không thấy bảng ${s.table} trên #${s.hash}: ${e.message.split('\n')[0]}`); }
