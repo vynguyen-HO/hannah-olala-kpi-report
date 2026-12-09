@@ -10,7 +10,8 @@ import path from 'node:path';
 const API_BASE = (process.env.ZALO_API_BASE || 'https://bot-api.zaloplatforms.com').replace(/\/$/, '');
 const TOKEN = process.env.ZALO_BOT_TOKEN;
 const CHAT_ID_FILE = 'zalo-chat-id.txt';
-const CHAT_ID = process.env.ZALO_CHAT_ID || (existsSync(CHAT_ID_FILE) ? readFileSync(CHAT_ID_FILE, 'utf8').trim() : '');
+// File trong repo được ưu tiên (đổi nhóm chỉ cần sửa file), secret ZALO_CHAT_ID là dự phòng
+const CHAT_ID = (existsSync(CHAT_ID_FILE) ? readFileSync(CHAT_ID_FILE, 'utf8').trim() : '') || process.env.ZALO_CHAT_ID || '';
 const REPORT_URL = process.env.REPORT_URL || 'https://vynguyen-ho.github.io/hannah-olala-kpi-report/';
 
 async function upload(method, fields, fileField, filePath) {
@@ -96,6 +97,9 @@ async function chats(save) {
   // Zalo chỉ trả tin đến trong lúc đang chờ → chờ liên tục tới POLL_MINUTES phút
   const until = Date.now() + Number(process.env.POLL_MINUTES || 0.5) * 60e3;
   const seen = new Map();
+  const saveTo = process.env.SAVE_TO || CHAT_ID_FILE;
+  const skip = new Set((process.env.SKIP_CHAT_IDS || '').split(',').map(x => x.trim()).filter(Boolean));
+  const isGroup = c => /group/i.test(String(c.chat_type || c.type || '')) && !skip.has(String(c.id));
   do {
     const { json } = await call('getUpdates', { timeout: 30 });
     for (const u of [].concat(json.result || [])) {
@@ -103,15 +107,15 @@ async function chats(save) {
       const chat = msg && msg.chat;
       if (chat && chat.id && !seen.has(chat.id)) seen.set(chat.id, chat);
     }
-    if ([...seen.values()].some(c => /group/i.test(String(c.chat_type || c.type || '')))) break;
+    if ([...seen.values()].some(isGroup)) break;
   } while (Date.now() < until);
   if (!seen.size) console.log('Chưa thấy chat nào. Hãy nhắn 1 tin cho bot (hoặc trong nhóm có bot) rồi chạy lại ngay.');
   for (const [id, c] of seen) console.log(`CHAT ID: ${id}  | loại: ${c.chat_type || c.type || '?'} | tên: ${c.display_name || c.title || c.name || ''}`);
   if (!save) return;
-  const groups = [...seen.values()].filter(c => /group/i.test(String(c.chat_type || c.type || '')));
+  const groups = [...seen.values()].filter(isGroup);
   if (groups.length) {
-    writeFileSync(CHAT_ID_FILE, String(groups[groups.length - 1].id) + '\n');
-    console.log('Đã lưu chat id nhóm vào', CHAT_ID_FILE);
+    writeFileSync(saveTo, String(groups[groups.length - 1].id) + '\n');
+    console.log('Đã lưu chat id nhóm vào', saveTo);
   } else if (seen.size) {
     console.log('Mới thấy chat riêng, chưa thấy nhóm. Thêm bot vào nhóm rồi nhắn 1 tin trong nhóm.');
   }

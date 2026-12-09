@@ -1,0 +1,38 @@
+name: Zalo - lấy chat id nhóm mới
+
+# Chạy tay: trong lúc chạy (6 phút), tag bot trong nhóm MỚI và nhắn 1 tin.
+# Lưu chat id vào zalo-chat-id-new.txt, KHÔNG gửi gì vào nhóm mới.
+# Chuyển hẳn sang nhóm mới: chép nội dung file này sang zalo-chat-id.txt.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  chats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Chờ tin trong nhóm mới (bỏ qua nhóm đang gửi)
+        env:
+          ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
+          ZALO_API_BASE: ${{ vars.ZALO_API_BASE }}
+          POLL_MINUTES: '6'
+          SAVE_TO: zalo-chat-id-new.txt
+        run: |
+          export SKIP_CHAT_IDS="$(cat zalo-chat-id.txt 2>/dev/null | tr -d '[:space:]')"
+          node scripts/zalo-report.mjs chats --save
+      - name: Lưu chat id nhóm mới
+        if: hashFiles('zalo-chat-id-new.txt') != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add zalo-chat-id-new.txt
+          git commit -m "Lưu chat id nhóm Zalo mới"
+          git pull --rebase -q origin main
+          git push -q origin HEAD:main
