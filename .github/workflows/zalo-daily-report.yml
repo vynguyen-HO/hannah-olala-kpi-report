@@ -6,8 +6,10 @@ name: Zalo - gửi report hằng ngày
 #  - Report cập nhật trước 10h → chờ tới 10h mới gửi.
 # Bấm chạy tay (Run workflow) để gửi ngay, bỏ qua các điều kiện trên.
 on:
-  schedule:
-    - cron: '45 2 * * *'   # 09:45 VN, bước đầu sẽ chờ tới đúng 10:00
+  schedule:   # dự phòng (lịch GitHub hay trễ/bỏ lỡ): 09:50, 10:05, 10:20 VN
+    - cron: '50 2 * * *'
+    - cron: '5 3 * * *'
+    - cron: '20 3 * * *'
   push:
     branches: [main]
     paths: [index.html]
@@ -36,17 +38,18 @@ env:
 jobs:
   send:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 50
 
-      - name: Lịch 10h → chờ tới đúng giờ
-        if: github.event_name == 'schedule'
+      - name: Report lên trước 10h → chờ tới đúng 10h rồi gửi
+        if: github.event_name != 'workflow_dispatch'
         run: |
           TARGET=$(date -d "today ${SEND_AT:0:2}:${SEND_AT:2:2}" +%s); NOW=$(date +%s)
-          if [ "$NOW" -lt "$TARGET" ]; then echo "Chờ $((TARGET-NOW))s tới ${SEND_AT:0:2}:${SEND_AT:2:2}"; sleep $((TARGET-NOW)); fi
+          # chỉ chờ khi còn ≤ 60 phút (report đẩy lên từ 9h trở đi)
+          if [ "$NOW" -lt "$TARGET" ] && [ $((TARGET-NOW)) -le 3600 ]; then echo "Chờ $((TARGET-NOW))s tới ${SEND_AT:0:2}:${SEND_AT:2:2}"; sleep $((TARGET-NOW)); fi
           git pull -q --ff-only origin main || true
 
       - name: Có gửi không?
