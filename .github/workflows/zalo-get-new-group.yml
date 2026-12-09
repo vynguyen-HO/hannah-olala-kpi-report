@@ -25,6 +25,7 @@ jobs:
           POLL_MINUTES: '6'
           SAVE_TO: zalo-chat-id-new.txt
         run: |
+          npm install --no-save playwright@1
           export SKIP_CHAT_IDS="$(cat zalo-chat-id.txt 2>/dev/null | tr -d '[:space:]')"
           node scripts/zalo-report.mjs chats --save
       - name: Lưu chat id nhóm mới
