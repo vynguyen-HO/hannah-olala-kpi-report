@@ -93,8 +93,8 @@ async function send(photoUrls) {
 
 // Ảnh gửi kèm sau report chính (bảng EZS Dashboard), lỗi ảnh nào thì bỏ qua ảnh đó
 const EXTRAS = [
-  ['shots/ezs-1-tiktok-creator.jpg', d => `🎵 TIKTOK 🎵\nPFM by Creator · MTD ${d}`],
-  ['shots/ezs-2-shopee-id.jpg', d => `🛒 SHOPEE 🛒\nPFM by Creator (ID kênh) · MTD ${d}`],
+  ['shots/ezs-1-tiktok-creator.jpg', d => `⚫ TIKTOK · PFM by Creator · MTD ${d}`],
+  ['shots/ezs-2-shopee-id.jpg', d => `🟠 SHOPEE · PFM by Creator · MTD ${d}`],
 ];
 async function sendExtras() {
   for (const [f, title] of EXTRAS) {

@@ -17,8 +17,8 @@ const KEYS = Object.fromEntries(Object.entries({
 }).filter(([, v]) => v && v.trim()).map(([k, v]) => [k, v.trim()]));
 
 const SHOTS = [
-  { ch: 'tiktok', hash: 'tiktok', table: 'tt-cr', file: 'ezs-1-tiktok-creator.jpg' },
-  { ch: 'shopee', hash: 'shopee', table: 'sh-id', file: 'ezs-2-shopee-id.jpg' },
+  { ch: 'tiktok', hash: 'tiktok', table: 'tt-cr', file: 'ezs-1-tiktok-creator.jpg', label: 'TIKTOK', color: '#000000' },
+  { ch: 'shopee', hash: 'shopee', table: 'sh-id', file: 'ezs-2-shopee-id.jpg', label: 'SHOPEE', color: '#EE4D2D' },
 ];
 
 // crypt.js thay thế: cùng giao diện window.EZ nhưng lấy khoá từ trang (không Firebase)
@@ -61,8 +61,11 @@ if (todo.length) {
       await el.waitFor({ timeout: 60000 });
       await page.waitForTimeout(800);
       // Bảng co theo nội dung (không giãn hết chiều ngang màn hình) để các cột sát nhau
-      await el.evaluate(w => {
+      await el.evaluate((w, s) => {
         w.style.width = 'max-content'; w.style.maxWidth = 'none';
+        // Tên kênh in đậm, có màu ở đầu tiêu đề bảng: "SHOPEE · PFM BY CREATOR"
+        const h = w.querySelector('h3 span');
+        if (h) h.innerHTML = `<b style="color:${s.color};font-weight:800;font-size:1.35em;letter-spacing:.04em">${s.label}</b><span style="opacity:.5"> · </span>` + h.innerHTML;
         const sc = w.querySelector('.tscroll'); if (sc) sc.style.overflow = 'visible';
         const t = w.querySelector('table');
         if (t) {
@@ -70,7 +73,7 @@ if (todo.length) {
           t.querySelectorAll('colgroup').forEach(c => c.remove());
           t.querySelectorAll('th,td').forEach(c => { c.style.width = 'auto'; c.style.paddingLeft = '14px'; c.style.paddingRight = '14px'; c.style.whiteSpace = 'nowrap'; });
         }
-      });
+      }, { label: s.label, color: s.color });
       await page.waitForTimeout(200);
       await el.screenshot({ path: path.join(out, s.file), type: 'jpeg', quality: 88 });
       console.log('Đã chụp', s.file);
