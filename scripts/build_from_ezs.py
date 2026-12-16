@@ -166,13 +166,20 @@ function pfApply(scope){ var box = document.querySelector('.pfm-filter[data-scop
 function pfRender(scope){
   var days = pfRange(scope); pfSetBtns(scope);
   if (scope === 'shopee') {
-    var html = '<thead><tr><th>Kênh</th>'+HL_TH+pfHead(days)+'</tr></thead><tbody>';
-    var row = function(name, get, cls){ var vals = days.map(function(d){ var o = PF.shopee[d]; return o ? get(o) : null; });
-      var tot = vals.reduce(function(a,v){ return a + (v||0); }, 0);
-      return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+name+'</td>'+HL_TD(pfMoney(tot))+vals.map(function(v){ return '<td>'+pfMoney(v)+'</td>'; }).join('')+'</tr>'; };
-    PF.ids.forEach(function(x){ html += row('<span style="color:#ee4d2d;font-weight:700;">'+x[1]+'</span>', function(o){ return o.sid[x[0]]||0; }); });
-    html += row('Live', function(o){ return o.live; }, 'sub') + row('Video', function(o){ return o.vid; }, 'sub');
-    html += row('TỔNG Shopee', function(o){ return o.sp; }, 'tot') + '</tbody>';
+    var html = '<thead><tr><th>Kênh / Metric</th>'+HL_TH+pfHead(days)+'</tr></thead><tbody>';
+    var cell = function(v){ return '<td>'+(v===null?'–':pfMoney(v))+'</td>'; };
+    PF.ids.forEach(function(x){
+      var id = x[0];
+      var get = function(k){ return days.map(function(d){ var o = PF.shopee[d]; return o ? ((o[k]||{})[id]||0) : null; }); };
+      var L = get('sl'), V = get('sv'), T = L.map(function(v,i){ return v===null ? null : v + (V[i]||0); });
+      var sum = function(a){ return a.reduce(function(s,v){ return s + (v||0); }, 0); };
+      html += '<tr><td style="color:#ee4d2d;font-weight:700;">'+x[1]+(x[1]!==id?' <span style="color:#475569;font-weight:500;font-size:9px;">'+id+'</span>':'')+'</td>'+
+              '<td class="hl"></td>'+days.map(function(){return '<td></td>';}).join('')+'</tr>';
+      [['Live',L],['Video',V],['Tổng',T]].forEach(function(m){
+        html += '<tr class="sub"><td>'+m[0]+'</td>'+HL_TD(pfMoney(sum(m[1])))+m[1].map(cell).join('')+'</tr>'; });
+    });
+    var tot = days.map(function(d){ var o = PF.shopee[d]; return o ? o.sp : null; });
+    html += '<tr class="tot"><td>TỔNG Shopee</td>'+HL_TD(pfMoney(tot.reduce(function(s,v){ return s+(v||0); },0)))+tot.map(function(v){ return '<td>'+pfMoney(v)+'</td>'; }).join('')+'</tr></tbody>';
     document.getElementById('pf-shopee-body').innerHTML = html;
   } else {
     var byH = {}; PF.tiktok.forEach(function(r){ (byH[r.h] = byH[r.h] || {n:r.n, rows:{}}).rows[r.d] = r; });
@@ -197,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function(){ pfRender('shopee'); pf
 
 def tab_shopee():
     return ('<div id="tab-shopee" class="tab-content">' + FILTER_HTML.format(s='shopee', minD=MIN_DATE, maxD=MAX_DATE) +
-            '<div class="section-label">Shopee · PFM theo ngày từng kênh</div>'
+            '<div class="section-label">Shopee · PFM theo ngày (Live / Video)</div>'
             '<div class="pfm-wrap"><table class="pfm-tbl" id="pf-shopee-body"></table></div>'
             '<div style="font-size:10px;color:#475569;margin:10px 12px 0;">GMV Buyer (tiền khách thực trả, ước tính) · nguồn EZS Dashboard. MCN = hannahteam2 + hannahteam3.</div>'
             '</div>\n')
