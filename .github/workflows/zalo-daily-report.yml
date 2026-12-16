@@ -1,7 +1,8 @@
 name: Zalo - gửi report hằng ngày
 
-# Gửi report vào nhóm Zalo mỗi ngày 1 lần, từ 10h sáng (giờ VN). Nguồn: tab "Report daily" của EZS Dashboard (từ 17/12/2026,
-# thay trang KPI làm tay từ sheet GMV). Ảnh chụp bằng khoá kênh (secret EZS_KEY_SHOPEE / TIKTOK / WEBSITE / COMMON).
+# Gửi report vào nhóm Zalo mỗi ngày 1 lần, từ 10h sáng (giờ VN). Số lấy từ tab "Report daily" của EZS Dashboard (từ 17/12/2026,
+# thay việc đọc tay sheet GMV): mở tab bằng khoá kênh (secret EZS_KEY_SHOPEE / TIKTOK / WEBSITE / COMMON), xuất số ra shots/ezs.json,
+# scripts/build_from_ezs.py dựng lại trang KPI (index.html, layout cũ) và commit, rồi chụp trang KPI gửi Zalo như trước.
 #  - Chỉ gửi khi Report daily đã có số tới hôm qua; chưa có thì bỏ qua, lịch sau (tới 12h) thử lại.
 # Bấm chạy tay (Run workflow) để gửi ngay, bỏ qua các điều kiện trên.
 on:
@@ -103,6 +104,21 @@ jobs:
           if [ "$D" = "$Y" ] || { [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" = "true" ]; }; then echo "ready=true" >> "$GITHUB_OUTPUT"
           else echo "→ Số EZS chưa tới hôm qua, không gửi số cũ; lịch sau thử lại"; echo "ready=false" >> "$GITHUB_OUTPUT"; fi
 
+      - name: Dựng trang KPI từ số EZS và cập nhật repo
+        if: steps.shot.outputs.ready == 'true'
+        run: |
+          python3 scripts/build_from_ezs.py shots/ezs.json
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet index.html; then
+            git add index.html && git commit -qm "Update report $(cat shots/report-date.txt) (EZS Dashboard)"
+            git pull -q --rebase origin main && git push -q origin HEAD:main
+          fi
+
+      - name: Chụp trang KPI
+        if: steps.shot.outputs.ready == 'true'
+        run: node scripts/zalo-report.mjs screenshot shots
+
       - name: Chụp bảng EZS Dashboard
         # Chạy tay: theo ô "ezs". Hằng ngày: chỉ khi repo có file ezs-daily.on
         if: steps.shot.outputs.ready == 'true' && (inputs.ezs || (github.event_name != 'workflow_dispatch' && hashFiles('ezs-daily.on') != ''))
@@ -133,6 +149,6 @@ jobs:
           git init -q && git checkout -q -b zalo-snapshots
           git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           if git fetch -q --depth 1 origin zalo-snapshots; then git reset -q --soft FETCH_HEAD; fi
-          cp "$GITHUB_WORKSPACE/shots/report-top.jpg" "$T-$(date +%H%M%S).jpg"
+          cp "$GITHUB_WORKSPACE/shots/top.jpg" "$T-$(date +%H%M%S).jpg"
           date '+%Y-%m-%d %H:%M:%S' > "sent-$T"
           git add . && git commit -qm "Đã gửi report $T" && git push -q origin zalo-snapshots

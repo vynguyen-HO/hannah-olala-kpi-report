@@ -12,8 +12,7 @@ const TOKEN = process.env.ZALO_BOT_TOKEN;
 const CHAT_ID_FILE = 'zalo-chat-id.txt';
 // File trong repo được ưu tiên (đổi nhóm chỉ cần sửa file), secret ZALO_CHAT_ID là dự phòng
 const CHAT_ID = process.env.ZALO_CHAT_ID_OVERRIDE || (existsSync(CHAT_ID_FILE) ? readFileSync(CHAT_ID_FILE, 'utf8').trim() : '') || process.env.ZALO_CHAT_ID || '';
-// Report daily lấy từ EZS Dashboard (tab Report daily), từ 17/12/2026; trang KPI cũ để làm lưu trữ
-const REPORT_URL = process.env.REPORT_URL || 'https://vynguyen-ho.github.io/ezs-dashboard/v2/#report';
+const REPORT_URL = process.env.REPORT_URL || 'https://vynguyen-ho.github.io/hannah-olala-kpi-report/';
 
 async function upload(method, fields, fileField, filePath) {
   const form = new FormData();
@@ -42,8 +41,6 @@ async function call(method, body) {
 }
 
 function reportDate() {
-  // Ngày số tới của tab Report daily EZS (shots/report-date.txt, dd/mm/yyyy)
-  if (existsSync('shots/report-date.txt')) { const m = readFileSync('shots/report-date.txt', 'utf8').match(/(\d{2})\/(\d{2})/); if (m) return `${Number(m[1])}/${Number(m[2])}`; }
   // Lấy ngày từ tiêu đề report, vd "THÁNG 12 · 08/12/2026"; không có thì dùng hôm nay (giờ VN)
   const html = readFileSync('index.html', 'utf8');
   const m = html.match(/(\d{1,2})\/(\d{1,2})\/(20\d{2})/);
@@ -79,7 +76,7 @@ async function send(photoUrls) {
   const caption = `Update pfm MTD ${reportDate()}\nLink report: ${REPORT_URL}`;
   const urls = String(photoUrls || '').split(',').filter(Boolean);
   // 1) tải thẳng file ảnh (nếu có thư mục shots)
-  for (const f of ['shots/report-top.jpg', 'shots/report-full.jpg', 'shots/top.jpg', 'shots/full.jpg']) {
+  for (const f of ['shots/top.jpg', 'shots/full.jpg', 'shots/report-top.jpg']) {
     if (!existsSync(f)) continue;
     const up = await upload('sendPhoto', { chat_id: CHAT_ID, caption }, 'photo', f);
     if (up.ok) return sendExtras();
@@ -96,8 +93,6 @@ async function send(photoUrls) {
 
 // Ảnh gửi kèm sau report chính (bảng EZS Dashboard), lỗi ảnh nào thì bỏ qua ảnh đó
 const EXTRAS = [
-  ['shots/report-sh.jpg', d => `🟠 SHOPEE · PFM theo ngày từng kênh · tới ${d}`],
-  ['shots/report-tt.jpg', d => `⚫ TIKTOK · PFM theo ngày · tới ${d}`],
   ['shots/ezs-1-tiktok-creator.jpg', d => `⚫ TIKTOK · PFM by Creator · MTD ${d}`],
   ['shots/ezs-2-shopee-id.jpg', d => `🟠 SHOPEE · PFM by Creator · MTD ${d}`],
 ];

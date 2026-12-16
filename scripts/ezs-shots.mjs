@@ -69,6 +69,8 @@ if (REPORT) {
   await page.waitForTimeout(2000);   // chờ biểu đồ vẽ xong
   const date = await page.evaluate(() => (document.querySelector('#content').innerText.match(/số tới\s+(\d{2}\/\d{2}\/\d{4})/) || [])[1] || '');
   writeFileSync(path.join(out, 'report-date.txt'), date);
+  // số của tab (window.__RP) → build_from_ezs.py dựng trang KPI layout cũ
+  writeFileSync(path.join(out, 'ezs.json'), JSON.stringify(await page.evaluate(() => window.__RP || null)));
   const content = page.locator('#content');
   const cb = await content.boundingBox(), sb = await sum.boundingBox();
   await page.screenshot({ path: path.join(out, 'report-top.jpg'), type: 'jpeg', quality: 88, fullPage: true, clip: { x: cb.x, y: cb.y, width: cb.width, height: sb.y + sb.height - cb.y + 12 } });
