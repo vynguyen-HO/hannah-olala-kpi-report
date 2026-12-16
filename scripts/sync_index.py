@@ -86,106 +86,6 @@ rows.append(f'<tr style="border-top:2px solid #1e293b;background:#0f172a;"><td>T
 summary = ('<div class="card" style="overflow-x:auto;"><table><thead><tr><th>Kênh</th><th style="color:#60a5fa;">MTD</th><th>Yesterday</th><th>Target</th>'
            '<th>% Target</th><th>Runrate %</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>')
 
-# ---------- adset tab
-def adset_table(items, color_map=None):
-    out = ['<div class="card" style="overflow-x:auto;"><table><thead><tr><th>Channel</th><th>MTD</th><th>Plan</th><th>%</th></tr></thead><tbody>']
-    for n, t, m, _, _ in items:
-        p = pct(m, t)
-        out.append(f'<tr><td>{n}</td><td>{money(m)}</td><td>{money(t)}</td><td style="color:{pc(p)};">{p:.1f}%</td></tr>')
-    out.append('</tbody></table></div>')
-    return "".join(out)
-fb_items = [(n, t, m, y, z) for n, t, m, y, z in FB]
-tt_items = [(n, t, m, y, z) for n, t, m, y, z in TT]
-sp_items = SP
-adset = ('<div id="tab-adset" class="tab-content">'
-         '<div class="section-label" style="color:#1877f2;">Facebook</div>' + adset_table(fb_items) +
-         '<div class="section-label" style="color:#69C9D0;">TikTok</div>' + adset_table(tt_items) +
-         '<div class="section-label" style="color:#ee4d2d;">Shopee</div>' + adset_table(sp_items) + '</div>\n')
-
-# ---------- detail tab
-def panel(name, color, parent, items):
-    t, m = parent[0], parent[1]
-    p, r = pct(m, t), rr(m, t)
-    share = pct(m, M_T)
-    remain = t - m
-    kids = "".join(
-        f'<div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;">{n} — {pct(km,kt):.1f}%</div>'
-        f'<div class="minibar" style="margin-bottom:10px;"><div class="minibar-fill" style="width:{min(pct(km,kt),100):.4f}%;background:{pc(pct(km,kt))};"></div></div>'
-        for n, kt, km, _, _ in items)
-    return (f'<div class="card" style="margin:0 20px 16px;">\n<div style="height:3px;background:{color};border-radius:14px 14px 0 0;"></div>\n'
-            f'<div style="padding:18px 18px 16px;">\n'
-            f'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">\n'
-            f'<div style="font-size:15px;font-weight:800;color:{color};">{name}</div>\n'
-            f'<div style="background:#1a2a45;border:1px solid #2d4a7a;color:#60a5fa;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;">share {share:.1f}%</div>\n</div>\n'
-            f'<div style="display:flex;justify-content:space-between;align-items:center;">\n'
-            f'<div><div style="font-size:32px;font-weight:900;color:{pc(p)};">{p:.1f}%</div><div style="font-size:10px;color:#475569;">% Đạt plan</div></div>\n'
-            f'<div style="text-align:right;"><div style="font-size:20px;font-weight:800;color:{rc(r)};">RR {r:.0f}%</div><div style="font-size:10px;color:#475569;">Run Rate</div></div>\n</div>\n'
-            f'<div style="font-size:12px;color:#94a3b8;margin:10px 0 4px;">{money(m)} / {money(t)}</div>\n'
-            f'<div class="minibar"><div class="minibar-fill" style="width:{min(p,100):.4f}%;background:{pc(p)};"></div></div>\n'
-            f'<div style="font-size:11px;color:#475569;margin-top:8px;">Còn lại {money(remain)} · Cần {money(remain/DAYS_LEFT)}/ngày ({DAYS_LEFT} ngày)</div>\n'
-            f'<div style="margin-top:14px;border-top:1px solid #1e293b;padding-top:12px;">{kids}</div>\n'
-            f'</div></div>\n')
-def sp_table():
-    out = ['<div class="card" style="overflow-x:auto;"><table><thead><tr><th>Channel</th><th>Yesterday</th><th>MTD</th><th>Target</th><th>% Target</th><th>Runrate %</th></tr></thead><tbody>']
-    for n, t, m, y, _ in SP:
-        p, r = pct(m, t), rr(m, t)
-        out.append(f'<tr><td>{n}</td><td>{money(y)}</td><td>{money(m)}</td><td>{money(t)}</td><td style="color:{pc(p)};">{p:.1f}%</td><td style="color:{rc(r)};">{r:.1f}%</td></tr>')
-    out.append('</tbody></table></div>')
-    return "".join(out)
-detail = ('<div id="tab-detail" class="tab-content"><div class="section-label" style="color:#ee4d2d;">Shopee · chi tiết GMV</div>' + sp_table() +
-          '<div class="section-label" style="color:#ee4d2d;">Shopee · tiến độ</div>' +
-          panel("Shopee", "#ee4d2d", (PARENTS["Shopee"][0], PARENTS["Shopee"][1]), sp_items) +
-          panel("TikTok", "#69C9D0", (PARENTS["TikTok"][0], PARENTS["TikTok"][1]), tt_items) +
-          panel("Facebook", "#1877f2", (PARENTS["Facebook"][0], PARENTS["Facebook"][1]), fb_items) +
-          '</div>\n')
-
-# ---------- daily tab: Daily_History + per-channel columns
-import csv
-def dmoney(x):
-    if x is None: return "–"
-    if abs(x) >= 1e9: return f"{x/1e9:.2f}B"
-    if abs(x) >= 1e6: return f"{x/1e6:.0f}M"
-    return f"{x:,.0f}"
-def num(v):
-    v = (v or "").strip()
-    if v in ("", "-"): return None
-    return float(v)
-days = []
-with open(os.path.join(HERE, 'daily_history.csv'), encoding='utf-8') as f:
-    rd = csv.reader(f)
-    hdr = next(rd)
-    assert hdr[:5] == ['date', 'total_yesterday_gmv', 'fb', 'tt', 'sp'], hdr
-    for rec in rd:
-        if not rec or not rec[0].startswith('2026-'): continue
-        rec = (rec + ['', '', '', '', ''])[:5]
-        days.append(dict(d=rec[0], total=num(rec[1]), fb=num(rec[2]), tt=num(rec[3]), sp=num(rec[4])))
-# latest day: override with GMV_Data (15/12 yesterday), which is the source the user pointed to
-for x in days:
-    if x['d'] == '2026-12-15':
-        x.update(total=Y_T, fb=FB_Y, tt=TT_Y, sp=SP_Y)
-# the sheet shows 23/11-29/11 with only one channel value, total/fb blank -> show as the old timeline did
-days = [x for x in days if x['d'].startswith('2026-12-')]  # MTD only (tháng 12)
-MAXV = 7e9
-def drow(x):
-    d = x['d'][8:10] + '/' + x['d'][5:7]
-    tot = x['total'] or 0
-    w = min(tot / MAXV, 1) * 100
-    def cell(v, col):
-        return f'<span style="width:44px;text-align:right;color:{col};font-size:10px;font-weight:600;">{dmoney(v) if v is not None else "–"}</span>'
-    return ('<div style="display:flex;align-items:center;gap:6px;padding:4px 0;">'
-            f'<span style="width:44px;color:#94a3b8;font-size:11px;font-weight:600;">{d}</span>'
-            f'<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:{w:.4f}%;border-radius:3px;"></div></div>'
-            f'<span style="width:52px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">{dmoney(tot)}</span>'
-            + cell(x['fb'], '#1877f2') + cell(x['tt'], '#69C9D0') + cell(x['sp'], '#ee4d2d') + '</div>\n')
-hdr_row = ('<div style="display:flex;align-items:center;gap:6px;padding:0 0 6px;">'
-           '<span style="width:44px;font-size:9px;color:#475569;font-weight:700;">NGÀY</span><div style="flex:1;"></div>'
-           '<span style="width:52px;text-align:right;font-size:9px;color:#475569;font-weight:700;">GMV</span>'
-           '<span style="width:44px;text-align:right;font-size:9px;color:#1877f2;font-weight:700;">FB</span>'
-           '<span style="width:44px;text-align:right;font-size:9px;color:#69C9D0;font-weight:700;">TT</span>'
-           '<span style="width:44px;text-align:right;font-size:9px;color:#ee4d2d;font-weight:700;">SP</span></div>\n')
-daily_tab = ('<div id="tab-daily" class="tab-content">\n<div class="section-label">DAILY TIMELINE (confirmed)</div>\n'
-             '<div class="card" style="padding:14px 16px;">' + hdr_row + "".join(drow(x) for x in days) + '</div>\n</div>\n')
-
 # ---------- splice into index.html
 s = open(SRC, encoding='utf-8').read()
 def splice(s, start_marker, end_marker, new):
@@ -200,19 +100,6 @@ idx = [k for k, l in enumerate(lines) if l.startswith('<div class="card" style="
 assert len(idx) == 1, idx
 lines[idx[0]] = summary
 s = '\n'.join(lines)
-# drop Detail tab; place By Adset before Daily
-s = splice(s, '<div id="tab-adset"', '<div id="tab-daily"', '')
-s = splice(s, '<div id="tab-daily"', '<script>function go', daily_tab)
-i = s.index('<div id="tab-daily"')
-s = s[:i] + adset + s[i:]
-tabs_new = ('<div class="tabs"><div class="tab active" onclick="go(\'tq\',this)">Tổng quan</div>'
-            '<div class="tab" onclick="go(\'adset\',this)">By Adset</div>'
-            '<div class="tab" onclick="go(\'daily\',this)">Daily</div></div>')
-lines2 = s.split('\n')
-k = [n for n, l in enumerate(lines2) if l.startswith('<div class="tabs">')]
-assert len(k) == 1
-lines2[k[0]] = tabs_new
-s = '\n'.join(lines2)
 open(SRC, 'w', encoding='utf-8').write(s)
 print("TOTAL MTD", M_T, "TARGET", T_T, "pct", round(p_t,2), "RR", round(r_t,2), "Y", Y_T)
 
@@ -265,7 +152,6 @@ s = open(SRC, encoding='utf-8').read()
 i = s.index('<th>GMV YTD (bil)</th>'); a = s.index('<tbody>', i) + len('<tbody>'); b = s.index('</tbody>', a)
 s = s[:a] + "".join(ytd_rows) + s[b:]
 foot_old = '*YTD Mega chỉ tính Mega tháng hiện tại (không có dữ liệu Mega tách riêng các tháng trước).'
-assert s.count(foot_old) == 1
 s = s.replace(foot_old, '*Live Mega chỉ tính tháng 12 (không có dữ liệu Mega tách riêng các tháng trước); đã nằm trong Shopee, không cộng thêm vào TOTAL.')
 i = s.index('<svg viewBox="0 0 460 280"'); j = s.index('</svg>', i) + len('</svg>')
 s = s[:i] + new_svg + s[j:]
