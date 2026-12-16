@@ -28,7 +28,7 @@ P_ALL = sum(x for x in (P_FB, P_TT, P_SP) if x) or None
 M_T = m['fb'] + m['tt'] + m['sp']; Y_T = y['fb'] + y['tt'] + y['sp']
 
 # ---------- header, daily boxes, hero
-today = J.get('today')
+today = None   # bỏ ô "Hôm nay · snapshot sáng" (16/12/2026)
 daily = (f'<div class="daily-box"><div class="daily-box-label" style="color:#94a3b8;">📅 Hôm qua · {DD}</div><div class="daily-box-num">{money(Y_T)}</div>'
          f'<div class="daily-box-sub">FB {money(y["fb"])} · TT {money(y["tt"])} · SP {money(y["sp"])}</div></div>\n')
 if today:
@@ -107,6 +107,8 @@ FILTER_HTML = ('<div class="pfm-filter" data-scope="{s}" style="margin:0 12px 10
   '<button class="pf-btn" data-p="7" onclick="pfPreset(\'{s}\',7,this)">7 ngày</button>'
   '<button class="pf-btn" data-p="14" onclick="pfPreset(\'{s}\',14,this)">14 ngày</button>'
   '<button class="pf-btn" data-p="mtd" onclick="pfPreset(\'{s}\',\'mtd\',this)">MTD</button>'
+  '<button class="pf-btn" data-p="lm" onclick="pfPreset(\'{s}\',\'lm\',this)">Tháng trước</button>'
+  '<button class="pf-btn" data-p="ytd" onclick="pfPreset(\'{s}\',\'ytd\',this)">YTD</button>'
   '<button class="pf-btn" data-p="custom" onclick="pfCustom(\'{s}\',this)">Tuỳ chọn</button></div>'
   '<div class="pf-custom" style="display:none;margin-top:8px;gap:6px;align-items:center;font-size:11px;color:#94a3b8;">'
   'Từ <input type="date" class="pf-from" min="{minD}" max="{maxD}" onchange="pfApply(\'{s}\')"> '
@@ -144,6 +146,8 @@ function pfRange(scope){
   var endD = new Date(end+'T00:00:00');
   if (st.mode === 'custom' && st.from && st.to) { start = st.from; end = st.to; }
   else if (st.mode === 'mtd') { start = PF.maxDate.slice(0,8)+'01'; }
+  else if (st.mode === 'ytd') { start = PF.maxDate.slice(0,4)+'-01-01'; }
+  else if (st.mode === 'lm') { var lm = new Date(endD.getFullYear(), endD.getMonth(), 0); end = pfFmt(lm); start = end.slice(0,8)+'01'; }
   else { var n = parseInt(st.mode,10) || 7; var sd = new Date(endD); sd.setDate(sd.getDate()-(n-1));
          start = pfFmt(sd); }
   var days = []; var d = new Date(start+'T00:00:00'), e = new Date(end+'T00:00:00');
@@ -165,7 +169,7 @@ function pfApply(scope){ var box = document.querySelector('.pfm-filter[data-scop
   var f = box.querySelector('.pf-from').value, t = box.querySelector('.pf-to').value;
   if (f && t && f <= t) { PFSTATE[scope] = {mode:'custom', from:f, to:t}; pfRender(scope); } }
 function pfRender(scope){
-  var days = pfRange(scope); pfSetBtns(scope);
+  var days = pfRange(scope).reverse(); pfSetBtns(scope);   // ngày gần nhất trước
   if (scope === 'shopee') {
     var html = '<thead><tr><th>Kênh / Metric</th>'+HL_TH+pfHead(days)+'</tr></thead><tbody>';
     var cell = function(v){ return '<td>'+(v===null?'–':pfMoney(v))+'</td>'; };
