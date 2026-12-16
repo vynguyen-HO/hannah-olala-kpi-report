@@ -232,7 +232,7 @@ s = '\n'.join(lines)
 i = s.index('<th>GMV YTD (bil)</th>'); a = s.index('<tbody>', i) + len('<tbody>'); b = s.index('</tbody>', a)
 s = s[:a] + "".join(ytd_rows) + s[b:]
 s = re.sub(r'GMV YTD \(T1–T\d+/\d{4}\)', f'GMV YTD (T1–T{MON}/{R[:4]})', s)
-s = re.sub(r'\*Live Mega chỉ tính[^<]*', '*Live Mega (Shopee) = live ngày đôi + phiên megalive chứa ngày đôi; đã nằm trong Shopee, không cộng thêm vào TOTAL. Nguồn: EZS Dashboard.', s)
+s = re.sub(r'\*Live Mega chỉ tính[^<]*', '*Live Mega (Shopee) = live ngày đôi + phiên megalive chứa ngày đôi hoặc chiếm ≥ 50% GMV live tháng của ID; đã nằm trong Shopee, không cộng thêm vào TOTAL. Nguồn: EZS Dashboard.', s)
 i = s.index('<svg viewBox="0 0 460 280"'); j = s.index('</svg>', i) + len('</svg>')
 s = s[:i] + "".join(svg) + s[j:]
 i = s.index('<div id="tab-shopee"'); j = s.index('<script>function go')
