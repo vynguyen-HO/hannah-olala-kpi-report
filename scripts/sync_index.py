@@ -215,3 +215,59 @@ lines2[k[0]] = tabs_new
 s = '\n'.join(lines2)
 open(SRC, 'w', encoding='utf-8').write(s)
 print("TOTAL MTD", M_T, "TARGET", T_T, "pct", round(p_t,2), "RR", round(r_t,2), "Y", Y_T)
+
+# ---------- YTD table + monthly trend (source: PFM_YTD_AllChannel, Dec from GMV_Data)
+# monthly Actual (đ) per channel, Jan..Nov from PFM_YTD_AllChannel; Dec = GMV_Data MTD
+FB_MTD, TT_MTD, SP_MTD = PARENTS['Facebook'][1], PARENTS['TikTok'][1], PARENTS['Shopee'][1]
+FB_M = [67_551_791_350, 57_833_998_000, 58_463_580_200, 50_768_141_398, 133_499_851_847, 36_204_491_364,
+        27_176_118_100, 29_782_706_980, 21_799_947_371, 21_291_547_191, 27_841_912_433, FB_MTD]
+TT_M = [43_158_056_509, 37_065_984_167, 74_674_075_961, 38_549_797_701, 36_058_720_704, 50_110_887_835,
+        25_686_421_567, 48_214_704_339, 48_037_247_847, 33_699_002_281, 44_661_777_170, TT_MTD]
+SP_M = [197_531_216_503, 151_012_803_065, 178_583_210_056, 165_667_803_069, 194_800_978_060, 205_922_223_272,
+        165_342_796_986, 112_920_023_976, 60_920_687_409, 52_414_078_477, 79_080_000_000, SP_MTD]
+# cross-check Jan..Nov against sheet TOTAL_YTD (FB 546,178,715,934 incl. Dec 13,964,629,700; TT 504,008,489,955 incl. Dec 24,091,813,874; SP 1,623,101,324,689)
+assert abs(sum(FB_M[:11]) + 13_964_629_700 - 546_178_715_934) < 100, sum(FB_M[:11])
+assert abs(sum(TT_M[:11]) + 24_091_813_874 - 504_008_489_955) < 100, sum(TT_M[:11])
+assert abs(sum(SP_M) - 1_623_101_324_689) < 100, sum(SP_M)
+MEGA_T12 = sum(r[2] for r in SP if 'LIVE SPIKE' in r[0])   # Live Mega = LIVE SPIKE group, MTD
+YTD = {"Facebook": sum(FB_M), "TikTok": sum(TT_M), "Shopee": sum(SP_M)}
+YTD_TOT = sum(YTD.values())
+def bil(x): return f"{x/1e9:,.2f}B"
+ytd_rows = []
+for nm, col in [("Facebook", "#1877f2"), ("TikTok", "#69C9D0"), ("Shopee", "#ee4d2d")]:
+    ytd_rows.append(f'<tr><td style="color:{col};">{nm}</td><td>{bil(YTD[nm])}</td><td>{100*YTD[nm]/YTD_TOT:.1f}%</td></tr>')
+ytd_rows.append(f'<tr><td style="color:#cbd5e1;padding-left:26px;font-weight:500;">Live Mega · T12</td>'
+                f'<td style="color:#cbd5e1;">{bil(MEGA_T12)}</td><td style="color:#cbd5e1;">{100*MEGA_T12/YTD_TOT:.1f}%</td></tr>')
+ytd_rows.append(f'<tr style="border-top:2px solid #1e293b;background:#0f172a;"><td>TOTAL</td><td>{bil(YTD_TOT)}</td><td>100.0%</td></tr>')
+
+# monthly trend SVG: one shared scale, Dec is partial (MTD)
+MAXB = 210.0
+def ypos(b): return 240 - b / MAXB * 200
+def xpos(i): return 40 + i * (405 / 11)
+series = [("Shopee", "#ee4d2d", [v / 1e9 for v in SP_M]), ("Facebook", "#1877f2", [v / 1e9 for v in FB_M]),
+          ("TikTok", "#69C9D0", [v / 1e9 for v in TT_M])]
+svg = ['<svg viewBox="0 0 460 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">']
+for nm, col, vals in series:
+    pts = " ".join(f"{xpos(i):.1f},{ypos(v):.1f}" for i, v in enumerate(vals))
+    svg.append(f'<polyline points="{pts}" fill="none" stroke="{col}" stroke-width="1.8"/>')
+    for i, v in enumerate(vals):
+        fill = col if i < 11 else "none"
+        svg.append(f'<circle cx="{xpos(i):.1f}" cy="{ypos(v):.1f}" r="3" fill="{fill}" stroke="{col}" stroke-width="1.2"/>')
+        svg.append(f'<text x="{xpos(i):.1f}" y="{ypos(v)-7:.1f}" text-anchor="middle" font-size="8" font-weight="700" fill="{col}">{v:.0f}B</text>')
+for i in range(12):
+    lab = f"T{i+1}" + ("*" if i == 11 else "")
+    svg.append(f'<text x="{xpos(i):.1f}" y="258" text-anchor="middle" font-size="9" fill="#475569">{lab}</text>')
+svg.append('</svg>')
+new_svg = "".join(svg)
+
+# splice into index.html
+s = open(SRC, encoding='utf-8').read()
+i = s.index('<th>GMV YTD (bil)</th>'); a = s.index('<tbody>', i) + len('<tbody>'); b = s.index('</tbody>', a)
+s = s[:a] + "".join(ytd_rows) + s[b:]
+foot_old = '*YTD Mega chỉ tính Mega tháng hiện tại (không có dữ liệu Mega tách riêng các tháng trước).'
+assert s.count(foot_old) == 1
+s = s.replace(foot_old, '*Live Mega chỉ tính tháng 12 (không có dữ liệu Mega tách riêng các tháng trước); đã nằm trong Shopee, không cộng thêm vào TOTAL.')
+i = s.index('<svg viewBox="0 0 460 280"'); j = s.index('</svg>', i) + len('</svg>')
+s = s[:i] + new_svg + s[j:]
+open(SRC, 'w', encoding='utf-8').write(s)
+print("YTD", {k: bil(v) for k, v in YTD.items()}, "TOTAL", bil(YTD_TOT), "Mega", bil(MEGA_T12))
