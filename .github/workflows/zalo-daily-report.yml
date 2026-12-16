@@ -1,19 +1,21 @@
 name: Zalo - gửi report hằng ngày
 
-# Gửi report vào nhóm Zalo mỗi ngày 1 lần, từ 10h sáng (giờ VN). Số lấy từ tab "Report daily" của EZS Dashboard (từ 17/12/2026,
+# Gửi report vào nhóm Zalo mỗi ngày 1 lần, từ 8h sáng (giờ VN; trước 17/12/2026 là 10h). Số lấy từ tab "Report daily" của EZS Dashboard (từ 17/12/2026,
 # thay việc đọc tay sheet GMV): mở tab bằng khoá kênh (secret EZS_KEY_SHOPEE / TIKTOK / WEBSITE / COMMON), xuất số ra shots/ezs.json,
 # scripts/build_from_ezs.py dựng lại trang KPI (index.html, layout cũ) và commit, rồi chụp trang KPI gửi Zalo như trước.
-#  - Chỉ gửi khi Report daily đã có số tới hôm qua; chưa có thì bỏ qua, lịch sau (tới 12h) thử lại.
+#  - Chỉ gửi khi Report daily đã có số tới hôm qua; chưa có thì bỏ qua, lịch sau (tới 11h) thử lại.
 # Bấm chạy tay (Run workflow) để gửi ngay, bỏ qua các điều kiện trên.
 on:
-  schedule:   # 09:50, 10:05, 10:20, 10:35, 10:50, 11:20, 12:00 VN (lịch GitHub hay trễ; số EZS có thể lên muộn)
-    - cron: '50 2 * * *'
-    - cron: '5 3 * * *'
-    - cron: '20 3 * * *'
-    - cron: '35 3 * * *'
-    - cron: '50 3 * * *'
-    - cron: '20 4 * * *'
-    - cron: '0 5 * * *'
+  schedule:   # 07:50, 08:05, 08:20, 08:35, 08:50, 09:15, 09:45, 10:15, 11:00 VN (lịch GitHub hay trễ; job lấy số chạy từ 7h)
+    - cron: '50 0 * * *'
+    - cron: '5 1 * * *'
+    - cron: '20 1 * * *'
+    - cron: '35 1 * * *'
+    - cron: '50 1 * * *'
+    - cron: '15 2 * * *'
+    - cron: '45 2 * * *'
+    - cron: '15 3 * * *'
+    - cron: '0 4 * * *'
   workflow_dispatch:
     inputs:
       force:
@@ -42,7 +44,7 @@ permissions:
 
 env:
   TZ: Asia/Ho_Chi_Minh
-  SEND_AT: '1000'   # giờ gửi HHMM
+  SEND_AT: '0800'   # giờ gửi HHMM
 
 jobs:
   send:
@@ -53,7 +55,7 @@ jobs:
         with:
           fetch-depth: 50
 
-      - name: Trước 10h → chờ tới đúng 10h rồi gửi
+      - name: Trước 8h → chờ tới đúng 8h rồi gửi
         if: github.event_name != 'workflow_dispatch'
         run: |
           TARGET=$(date -d "today ${SEND_AT:0:2}:${SEND_AT:2:2}" +%s); NOW=$(date +%s)
@@ -74,7 +76,7 @@ jobs:
           NOW=$(date +%H%M)
           echo "Đã gửi hôm nay: $SENT | Bây giờ: $NOW"
           if [ "$SENT" = true ]; then echo "→ Hôm nay đã gửi, bỏ qua"; echo "send=false" >> "$GITHUB_OUTPUT"
-          elif [ "$NOW" -lt "$SEND_AT" ]; then echo "→ Chưa tới giờ gửi, lịch 10h sẽ gửi"; echo "send=false" >> "$GITHUB_OUTPUT"
+          elif [ "$NOW" -lt "$SEND_AT" ]; then echo "→ Chưa tới giờ gửi, lịch 8h sẽ gửi"; echo "send=false" >> "$GITHUB_OUTPUT"
           else echo "→ Gửi"; echo "send=true" >> "$GITHUB_OUTPUT"; fi
 
       - uses: actions/setup-node@v4
