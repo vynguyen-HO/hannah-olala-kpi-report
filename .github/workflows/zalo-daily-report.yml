@@ -1,18 +1,18 @@
 name: Zalo - gửi report hằng ngày
 
-# Gửi report vào nhóm Zalo mỗi ngày 1 lần, lúc 10h sáng (giờ VN).
-#  - 10h mà report đã cập nhật trong ngày → gửi luôn.
-#  - 10h mà report chưa cập nhật → không gửi số cũ; gửi ngay khi report cập nhật (commit "Update report ...").
-#  - Report cập nhật trước 10h → chờ tới 10h mới gửi.
+# Gửi report vào nhóm Zalo mỗi ngày 1 lần, từ 10h sáng (giờ VN). Nguồn: tab "Report daily" của EZS Dashboard (từ 17/12/2026,
+# thay trang KPI làm tay từ sheet GMV). Ảnh chụp bằng khoá kênh (secret EZS_KEY_SHOPEE / TIKTOK / WEBSITE / COMMON).
+#  - Chỉ gửi khi Report daily đã có số tới hôm qua; chưa có thì bỏ qua, lịch sau (tới 12h) thử lại.
 # Bấm chạy tay (Run workflow) để gửi ngay, bỏ qua các điều kiện trên.
 on:
-  schedule:   # dự phòng (lịch GitHub hay trễ/bỏ lỡ): 09:50, 10:05, 10:20 VN
+  schedule:   # 09:50, 10:05, 10:20, 10:35, 10:50, 11:20, 12:00 VN (lịch GitHub hay trễ; số EZS có thể lên muộn)
     - cron: '50 2 * * *'
     - cron: '5 3 * * *'
     - cron: '20 3 * * *'
-  push:
-    branches: [main]
-    paths: [index.html]
+    - cron: '35 3 * * *'
+    - cron: '50 3 * * *'
+    - cron: '20 4 * * *'
+    - cron: '0 5 * * *'
   workflow_dispatch:
     inputs:
       force:
@@ -52,7 +52,7 @@ jobs:
         with:
           fetch-depth: 50
 
-      - name: Report lên trước 10h → chờ tới đúng 10h rồi gửi
+      - name: Trước 10h → chờ tới đúng 10h rồi gửi
         if: github.event_name != 'workflow_dispatch'
         run: |
           TARGET=$(date -d "today ${SEND_AT:0:2}:${SEND_AT:2:2}" +%s); NOW=$(date +%s)
@@ -70,11 +70,9 @@ jobs:
           fi
           SENT=false
           if git fetch -q --depth 1 origin zalo-snapshots 2>/dev/null && git cat-file -e "FETCH_HEAD:sent-$TODAY" 2>/dev/null; then SENT=true; fi
-          UPDATED=$(git log --since="$(date +%Y-%m-%d)T00:00:00+07:00" --grep='^Update report' --format=%h | wc -l)
           NOW=$(date +%H%M)
-          echo "Đã gửi hôm nay: $SENT | Số lần report cập nhật hôm nay: $UPDATED | Bây giờ: $NOW"
+          echo "Đã gửi hôm nay: $SENT | Bây giờ: $NOW"
           if [ "$SENT" = true ]; then echo "→ Hôm nay đã gửi, bỏ qua"; echo "send=false" >> "$GITHUB_OUTPUT"
-          elif [ "$UPDATED" -eq 0 ]; then echo "→ Report hôm nay chưa cập nhật, chờ lần cập nhật"; echo "send=false" >> "$GITHUB_OUTPUT"
           elif [ "$NOW" -lt "$SEND_AT" ]; then echo "→ Chưa tới giờ gửi, lịch 10h sẽ gửi"; echo "send=false" >> "$GITHUB_OUTPUT"
           else echo "→ Gửi"; echo "send=true" >> "$GITHUB_OUTPUT"; fi
 
@@ -89,24 +87,35 @@ jobs:
           npm install --no-save playwright@1
           npx playwright install --with-deps chromium
 
-      - name: Chụp report
+      - name: Chụp Report daily (EZS Dashboard)
+        id: shot
         if: steps.check.outputs.send == 'true'
-        run: node scripts/zalo-report.mjs screenshot shots
+        env:
+          EZS_KEY_TIKTOK: ${{ secrets.EZS_KEY_TIKTOK }}
+          EZS_KEY_SHOPEE: ${{ secrets.EZS_KEY_SHOPEE }}
+          EZS_KEY_WEBSITE: ${{ secrets.EZS_KEY_WEBSITE }}
+          EZS_KEY_COMMON: ${{ secrets.EZS_KEY_COMMON }}
+        run: |
+          git clone -q --depth 1 https://github.com/vynguyen-HO/ezs-dashboard.git /tmp/ezs
+          node scripts/ezs-shots.mjs /tmp/ezs shots --report
+          D=$(cat shots/report-date.txt 2>/dev/null); Y=$(date -d yesterday +%d/%m/%Y)
+          echo "Report daily số tới: ${D:-?} | hôm qua: $Y"
+          if [ "$D" = "$Y" ] || { [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" = "true" ]; }; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "→ Số EZS chưa tới hôm qua, không gửi số cũ; lịch sau thử lại"; echo "ready=false" >> "$GITHUB_OUTPUT"; fi
 
       - name: Chụp bảng EZS Dashboard
         # Chạy tay: theo ô "ezs". Hằng ngày: chỉ khi repo có file ezs-daily.on
-        if: steps.check.outputs.send == 'true' && (inputs.ezs || (github.event_name != 'workflow_dispatch' && hashFiles('ezs-daily.on') != ''))
+        if: steps.shot.outputs.ready == 'true' && (inputs.ezs || (github.event_name != 'workflow_dispatch' && hashFiles('ezs-daily.on') != ''))
         continue-on-error: true
         env:
           EZS_KEY_TIKTOK: ${{ secrets.EZS_KEY_TIKTOK }}
           EZS_KEY_SHOPEE: ${{ secrets.EZS_KEY_SHOPEE }}
           EZS_KEY_COMMON: ${{ secrets.EZS_KEY_COMMON }}
         run: |
-          git clone -q --depth 1 https://github.com/vynguyen-HO/ezs-dashboard.git /tmp/ezs
           node scripts/ezs-shots.mjs /tmp/ezs shots
 
       - name: Gửi Zalo
-        if: steps.check.outputs.send == 'true'
+        if: steps.shot.outputs.ready == 'true'
         env:
           ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
           ZALO_CHAT_ID: ${{ secrets.ZALO_CHAT_ID }}
@@ -115,7 +124,7 @@ jobs:
         run: node scripts/zalo-report.mjs send "${{ inputs.photo_urls }}"
 
       - name: Ghi nhận đã gửi hôm nay (nhánh zalo-snapshots)
-        if: steps.check.outputs.send == 'true' && inputs.chat_id == ''
+        if: steps.shot.outputs.ready == 'true' && inputs.chat_id == ''
         run: |
           T=${{ steps.check.outputs.today }}
           git config --global user.name "github-actions[bot]"
@@ -124,6 +133,6 @@ jobs:
           git init -q && git checkout -q -b zalo-snapshots
           git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           if git fetch -q --depth 1 origin zalo-snapshots; then git reset -q --soft FETCH_HEAD; fi
-          cp "$GITHUB_WORKSPACE/shots/top.jpg" "$T-$(date +%H%M%S).jpg"
+          cp "$GITHUB_WORKSPACE/shots/report-top.jpg" "$T-$(date +%H%M%S).jpg"
           date '+%Y-%m-%d %H:%M:%S' > "sent-$T"
           git add . && git commit -qm "Đã gửi report $T" && git push -q origin zalo-snapshots
