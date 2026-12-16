@@ -32,7 +32,7 @@ today = J.get('today')
 daily = (f'<div class="daily-box"><div class="daily-box-label" style="color:#94a3b8;">📅 Hôm qua · {DD}</div><div class="daily-box-num">{money(Y_T)}</div>'
          f'<div class="daily-box-sub">FB {money(y["fb"])} · TT {money(y["tt"])} · SP {money(y["sp"])}</div></div>\n')
 if today:
-    daily += (f'<div class="daily-box" style="border-color:#2d4a7a;"><div class="daily-box-label" style="color:#60a5fa;">⏰ Hôm nay · snapshot sáng</div>'
+    daily += (f'<div class="daily-box" id="today-box" style="border-color:#2d4a7a;"><div class="daily-box-label" style="color:#60a5fa;">⏰ Hôm nay · snapshot sáng</div>'
               f'<div class="daily-box-num" style="color:#60a5fa;">{money(today["fb"])}</div><div class="daily-box-sub">FB {money(today["fb"])} · TT – · SP –</div></div>\n')
 def hero_html(label, mt, pt, color, extra='', cls='hero', hid=None, hidden=False):
     p = pct(mt, pt) if pt else 0; r = rr(mt, pt) if pt else 0
@@ -135,7 +135,8 @@ function go(id,el){ document.querySelectorAll('.tab-content').forEach(function(t
   document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
   document.getElementById('tab-'+id).classList.add('active'); el.classList.add('active');
   var hm = document.querySelector('.hero:not(.hero-var)'); if (hm) hm.style.display = (id==='tq') ? '' : 'none';
-  document.querySelectorAll('.hero-var').forEach(function(h){ h.style.display = (h.id==='hero-'+id) ? '' : 'none'; }); }
+  document.querySelectorAll('.hero-var').forEach(function(h){ h.style.display = (h.id==='hero-'+id) ? '' : 'none'; });
+  var tb = document.getElementById('today-box'); if (tb) tb.style.display = (id==='tq') ? '' : 'none'; }
 var PFSTATE = {shopee: {mode:'7'}, tiktok: {mode:'7'}};
 function pfFmt(d){ var m=d.getMonth()+1, dd=d.getDate(); return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd; }
 function pfRange(scope){
