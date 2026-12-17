@@ -68,7 +68,9 @@ td:first-child{font-size:10.5px;}
 <div class="hdr"><div class="brand">HANNAH OLALA</div><div class="period-pill">THÁNG 12 · 17/12/2026</div></div>
 <div class="rainbow"></div>
 <div class="daily-totals">
-<div class="daily-box"><div class="daily-box-label" style="color:#94a3b8;">📅 Hôm qua · 16/12</div><div class="daily-box-num">1.11B</div><div class="daily-box-sub">FB 589M · TT 215M · SP 304M</div></div>
+<div class="daily-box" id="daily-tq"><div class="daily-box-label" style="color:#94a3b8;">📅 Hôm qua · 16/12</div><div class="daily-box-num">1.11B</div><div class="daily-box-sub">FB 589M · TT 215M · SP 304M</div></div>
+<div class="daily-box" id="daily-shopee" style="display:none;"><div class="daily-box-label" style="color:#94a3b8;">📅 Hôm qua · 16/12</div><div class="daily-box-num">304M</div><div class="daily-box-sub">Live 304M · Video 0</div></div>
+<div class="daily-box" id="daily-tiktok" style="display:none;"><div class="daily-box-label" style="color:#94a3b8;">📅 Hôm qua · 16/12</div><div class="daily-box-num">215M</div><div class="daily-box-sub">Live 215M · Video 0</div></div>
 </div>
 <div class="hero"><div class="hero-label">TỔNG GMV THÁNG 12 (01–16) · 3 KÊNH</div><div class="hero-body"><div><div class="hero-num">98.09B</div><div class="hero-sub">of 215.84B plan</div><div class="hero-yoy" style="background:#f59e0b22;border:1px solid #f59e0b;color:#f59e0b;">RR 88%</div></div><div style="text-align:right;"><div class="hero-pct" style="color:#f59e0b;border-color:#f59e0b;background:#f59e0b22;">45%</div><div class="hero-pct-label">vs Plan</div></div></div><div class="hero-bar"><div class="hero-bar-fill" style="width:45.4458%;"></div></div>
 </div>
@@ -117,7 +119,7 @@ function go(id,el){ document.querySelectorAll('.tab-content').forEach(function(t
   document.getElementById('tab-'+id).classList.add('active'); el.classList.add('active');
   var hm = document.querySelector('.hero:not(.hero-var)'); if (hm) hm.style.display = (id==='tq') ? '' : 'none';
   document.querySelectorAll('.hero-var').forEach(function(h){ h.style.display = (h.id==='hero-'+id) ? '' : 'none'; });
-  var tb = document.getElementById('today-box'); if (tb) tb.style.display = (id==='tq') ? '' : 'none'; }
+  ['tq','shopee','tiktok'].forEach(function(k){ var b = document.getElementById('daily-'+k); if (b) b.style.display = (k===id) ? '' : 'none'; }); }
 var PFSTATE = {shopee: {mode:'7'}, tiktok: {mode:'7'}};
 function pfFmt(d){ var m=d.getMonth()+1, dd=d.getDate(); return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd; }
 function pfRange(scope){
