@@ -31,8 +31,16 @@ M_T = m['fb'] + m['tt'] + m['sp']; Y_T = y['fb'] + y['tt'] + y['sp']
 
 # ---------- header, daily boxes, hero
 today = None   # bỏ ô "Hôm nay · snapshot sáng" (16/12/2026)
-daily = (f'<div class="daily-box"><div class="daily-box-label" style="color:#94a3b8;">📅 Hôm qua · {DD}</div><div class="daily-box-num">{money(Y_T)}</div>'
-         f'<div class="daily-box-sub">FB {money(y["fb"])} · TT {money(y["tt"])} · SP {money(y["sp"])}</div></div>\n')
+# Ô "Hôm qua" theo tab: Tổng quan = 3 kênh, Shopee = Shopee (Live / Video), TikTok = TikTok (Live / Video)
+TTY = [r for r in J['tiktok'] if r['d'] == R]
+TT_L, TT_V, TT_X = (sum(r[k] for r in TTY) for k in ('l', 'v', 'x'))
+def dbox(did, num, sub, hidden=False):
+    return (f'<div class="daily-box" id="{did}"' + (' style="display:none;"' if hidden else '') + '>'
+            f'<div class="daily-box-label" style="color:#94a3b8;">📅 Hôm qua · {DD}</div><div class="daily-box-num">{money(num)}</div>'
+            f'<div class="daily-box-sub">{sub}</div></div>\n')
+daily = (dbox('daily-tq', Y_T, f'FB {money(y["fb"])} · TT {money(y["tt"])} · SP {money(y["sp"])}')
+         + dbox('daily-shopee', y['sp'], f'Live {money(y["mega"] + y["bau"])} · Video {money(y["vid"])}', True)
+         + dbox('daily-tiktok', y['tt'], f'Live {money(TT_L)} · Video {money(TT_V)}' + (f' · Khác {money(TT_X)}' if TT_X >= 1e6 else ''), True))
 if today:
     daily += (f'<div class="daily-box" id="today-box" style="border-color:#2d4a7a;"><div class="daily-box-label" style="color:#60a5fa;">⏰ Hôm nay · snapshot sáng</div>'
               f'<div class="daily-box-num" style="color:#60a5fa;">{money(today["fb"])}</div><div class="daily-box-sub">FB {money(today["fb"])} · TT – · SP –</div></div>\n')
@@ -140,7 +148,7 @@ function go(id,el){ document.querySelectorAll('.tab-content').forEach(function(t
   document.getElementById('tab-'+id).classList.add('active'); el.classList.add('active');
   var hm = document.querySelector('.hero:not(.hero-var)'); if (hm) hm.style.display = (id==='tq') ? '' : 'none';
   document.querySelectorAll('.hero-var').forEach(function(h){ h.style.display = (h.id==='hero-'+id) ? '' : 'none'; });
-  var tb = document.getElementById('today-box'); if (tb) tb.style.display = (id==='tq') ? '' : 'none'; }
+  ['tq','shopee','tiktok'].forEach(function(k){ var b = document.getElementById('daily-'+k); if (b) b.style.display = (k===id) ? '' : 'none'; }); }
 var PFSTATE = {shopee: {mode:'7'}, tiktok: {mode:'7'}};
 function pfFmt(d){ var m=d.getMonth()+1, dd=d.getDate(); return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd; }
 function pfRange(scope){
