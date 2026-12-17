@@ -7,6 +7,8 @@ Shopee = GMV Buyer (tiền khách thực trả, ước tính); Live Mega = live 
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', 'index.html')
+# Khuôn layout cố định: luôn dựng từ file này, để trang bị job khác ghi đè (vd 17/12 9h41) vẫn dựng lại đúng layout EZS
+TPL = os.path.join(HERE, '..', 'templates', 'kpi_ezs_base.html')
 J = json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'shots/ezs.json', encoding='utf-8'))
 R, DN, DIM = J['R'], J['dn'], J['dim']
 import datetime
@@ -221,7 +223,7 @@ tabs_new = ('<div class="tabs"><div class="tab active" onclick="go(\'tq\',this)"
             '<div class="tab" onclick="go(\'shopee\',this)">Shopee</div><div class="tab" onclick="go(\'tiktok\',this)">TikTok</div></div>')
 
 # ---------- splice into index.html (template = current page)
-s = open(SRC, encoding='utf-8').read()
+s = open(TPL if os.path.exists(TPL) else SRC, encoding='utf-8').read()
 def splice(s, a, b, new): i = s.index(a); j = s.index(b, i); return s[:i] + new + s[j:]
 s = re.sub(r'<div class="period-pill">[^<]*</div>', f'<div class="period-pill">THÁNG {MON} · {NEXT}</div>', s, count=1)
 s = splice(s, '<div class="daily-totals">\n', '<div class="hero">', '<div class="daily-totals">\n' + daily + '</div>\n')
