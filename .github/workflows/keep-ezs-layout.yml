@@ -1,0 +1,45 @@
+name: Giữ layout EZS cho trang KPI
+
+# Từ 17/12/2026 trang KPI (index.html) chỉ dùng layout EZS 3 tab (Tổng quan / Shopee / TikTok).
+# Có một job bên ngoài (commit "Update report <ngày>" lúc ~9h40) vẫn ghi đè index.html bằng layout cũ từ sheet GMV.
+# Mỗi lần index.html bị đổi mà không còn dấu layout EZS (id="daily-tq"), workflow này khôi phục index.html
+# từ commit gần nhất còn layout EZS rồi push lại. Push bằng GITHUB_TOKEN nên không tự kích hoạt lại chính nó.
+on:
+  push:
+    branches: [main]
+    paths: [index.html]
+  workflow_dispatch:
+
+concurrency:
+  group: keep-ezs-layout
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 200
+
+      - name: Khôi phục layout EZS nếu bị ghi đè
+        run: |
+          MARK='id="daily-tq"'
+          if grep -q "$MARK" index.html; then echo "index.html vẫn là layout EZS, không làm gì"; exit 0; fi
+          GOOD=''
+          for c in $(git log --format=%H -n 200 -- index.html); do
+            if git show "$c:index.html" 2>/dev/null | grep -q "$MARK"; then GOOD=$c; break; fi
+          done
+          if [ -z "$GOOD" ]; then echo "::error::Không tìm thấy bản index.html nào có layout EZS"; exit 1; fi
+          echo "Khôi phục index.html từ $GOOD"
+          git show "$GOOD:index.html" > index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Giữ layout EZS: khôi phục index.html từ ${GOOD:0:7} (bị ghi đè bởi ${GITHUB_SHA:0:7})"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          echo "::error::Push thất bại"; exit 1
