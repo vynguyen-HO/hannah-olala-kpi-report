@@ -1,0 +1,989 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Hannah Olala · KPI Daily</title><style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#0a0e1a;color:#f0f6fc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;min-height:100vh;padding-bottom:56px;max-width:480px;margin:0 auto;}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:22px 20px 10px;}
+.brand{font-size:11px;font-weight:700;letter-spacing:2.5px;color:#f0f6fc;text-transform:uppercase;}
+.period-pill{background:#1a2a45;border:1px solid #2d4a7a;color:#60a5fa;font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;}
+.rainbow{height:4px;margin:0 20px 16px;border-radius:3px;background:linear-gradient(90deg,#3b82f6 0%,#7c3aed 30%,#f59e0b 65%,#ef4444 100%);}
+.daily-totals{margin:0 20px 14px;display:flex;gap:10px;}
+.daily-box{flex:1;background:#111827;border:1px solid #1e293b;border-radius:14px;padding:14px 12px;}
+.daily-box-label{font-size:9px;letter-spacing:1.5px;font-weight:700;text-transform:uppercase;margin-bottom:8px;}
+.daily-box-num{font-size:30px;font-weight:900;line-height:1;letter-spacing:-1px;}
+.daily-box-sub{font-size:10px;color:#475569;margin-top:6px;}
+.hero{margin:0 20px 14px;background:#111827;border:1px solid #1e293b;border-radius:18px;padding:22px 20px 18px;}
+.hero-label{font-size:9px;font-weight:700;letter-spacing:2px;color:#475569;text-transform:uppercase;margin-bottom:14px;}
+.hero-body{display:flex;justify-content:space-between;align-items:flex-start;}
+.hero-num{font-size:52px;font-weight:900;line-height:1;letter-spacing:-2px;color:#f0f6fc;}
+.hero-sub{font-size:13px;color:#475569;margin-top:5px;}
+.hero-yoy{display:inline-block;margin-top:10px;font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;}
+.hero-pct{font-size:26px;font-weight:900;padding:12px 18px;border-radius:50px;border:2.5px solid;display:inline-block;line-height:1;}
+.hero-pct-label{font-size:10px;color:#475569;margin-top:6px;text-align:center;}
+.hero-bar{background:#1e293b;border-radius:3px;height:5px;overflow:hidden;margin-top:16px;}
+.hero-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#3b82f6,#7c3aed,#f59e0b,#ef4444);}
+.tabs{display:flex;gap:4px;margin:0 20px 16px;background:#111827;border:1px solid #1e293b;border-radius:50px;padding:4px;}
+.tab{flex:1;text-align:center;padding:8px 6px;font-size:12px;font-weight:600;color:#475569;cursor:pointer;border-radius:50px;user-select:none;}
+.tab.active{background:#2563eb;color:#fff;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.section-label{font-size:9px;font-weight:700;letter-spacing:2px;color:#475569;text-transform:uppercase;padding:0 20px;margin:18px 0 10px;}
+.card{margin:0 20px 12px;background:#111827;border:1px solid #1e293b;border-radius:14px;overflow:hidden;}
+table{width:100%;border-collapse:collapse;font-size:11px;}
+th{text-align:right;padding:10px 8px;color:#475569;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #1e293b;}
+th:first-child{text-align:left;}
+td{padding:10px 8px;text-align:right;border-bottom:1px solid #1e293b;color:#f0f6fc;font-weight:600;}
+td:first-child{text-align:left;font-weight:700;}
+.minibar{background:#1e293b;border-radius:3px;height:6px;overflow:hidden;margin-top:5px;}
+.minibar-fill{height:100%;border-radius:3px;}
+</style></head><body>
+<div class="hdr"><div class="brand">HANNAH OLALA</div><div class="period-pill">THÁNG 1 · 01/01/2027</div></div>
+<div class="rainbow"></div>
+<div class="daily-totals">
+<div class="daily-box"><div class="daily-box-label" style="color:#94a3b8;">📅 Hôm qua · 31/12</div><div class="daily-box-num">2.20B</div><div class="daily-box-sub">FB 1.11B · TT 585M · SP 499M</div></div>
+<div class="daily-box" style="border-color:#2d4a7a;"><div class="daily-box-label" style="color:#60a5fa;">⏰ Hôm nay · snapshot sáng</div><div class="daily-box-num" style="color:#60a5fa;">57M</div><div class="daily-box-sub">FB 57M · TT 0 · SP 0</div></div>
+</div>
+<div class="hero">
+<div class="hero-label">TỔNG GMV THÁNG 1 (01–00) · 3 KÊNH</div>
+<div class="hero-body"><div><div class="hero-num">108.37B</div><div class="hero-sub">of 215.84B plan</div>
+<div class="hero-yoy" style="background:#22c55e22;border:1px solid #22c55e;color:#22c55e;">RR 1885%</div></div>
+<div style="text-align:right;"><div class="hero-pct" style="color:#22c55e;border-color:#22c55e;background:#22c55e22;">50%</div><div class="hero-pct-label">vs Plan</div></div></div>
+<div class="hero-bar"><div class="hero-bar-fill" style="width:50.20603142005705%;"></div></div>
+</div>
+<div class="tabs"><div class="tab active" onclick="go('tq',this)">Tổng quan</div><div class="tab" onclick="go('daily',this)">Daily</div><div class="tab" onclick="go('adset',this)">By Adset</div><div class="tab" onclick="go('detail',this)">Detail</div></div>
+<div id="tab-tq" class="tab-content active">
+<div class="section-label">BẢNG TÓM TẮT</div>
+<div class="card" style="overflow-x:auto;"><table><thead><tr><th>Kênh</th><th>Yesterday</th><th>MTD</th><th>Target</th><th>% Target</th><th>Runrate %</th></tr></thead><tbody><tr><td style="color:#1877f2;">Facebook</td><td>1.11B</td><td>57M</td><td>35.00B</td><td style="color:#22c55e;">0.2%</td><td style="color:#ef4444;">5.1%</td></tr><tr><td style="color:#69C9D0;">TikTok</td><td>585M</td><td>30.88B</td><td>42.00B</td><td style="color:#22c55e;">73.5%</td><td style="color:#22c55e;">2279.2%</td></tr><tr><td style="color:#ee4d2d;">Shopee</td><td>499M</td><td>77.43B</td><td>138.84B</td><td style="color:#22c55e;">55.8%</td><td style="color:#22c55e;">1728.8%</td></tr><tr><td style="color:#ee4d2d;">[HO] Shopee_Live_Mega</td><td>0</td><td>0</td><td>0</td><td style="color:#22c55e;">0.0%</td><td style="color:#ef4444;">0.0%</td></tr><tr style="border-top:2px solid #1e293b;background:#0f172a;"><td>TOTAL</td><td>2.20B</td><td>108.37B</td><td>215.84B</td><td style="color:#22c55e;">50.2%</td><td style="color:#22c55e;">1884.7%</td></tr></tbody></table></div>
+
+<div class="section-label">GMV YTD (T1–T1/2027)</div>
+<div class="card" style="overflow-x:auto;">
+<table><thead><tr><th>Kênh</th><th>GMV YTD (bil)</th><th>% contribute 2027</th></tr></thead><tbody>
+<tr><td style="color:#1877f2;">Facebook</td><td>478.68B</td><td>19.4%</td></tr>
+<tr><td style="color:#69C9D0;">TikTok</td><td>491.73B</td><td>19.9%</td></tr>
+<tr><td style="color:#ee4d2d;">Shopee</td><td>485.64B</td><td>19.6%</td></tr>
+<tr><td style="color:#ee4d2d;">[HO] Shopee_Live_Mega</td><td>1,017.36B</td><td>41.1%</td></tr>
+<tr style="border-top:2px solid #1e293b;background:#0f172a;"><td>TOTAL</td><td>2,473.41B</td><td>100.0%</td></tr>
+</tbody></table></div>
+<div style="font-size:9px;color:#334155;padding:0 20px;margin:-4px 0 8px;">*YTD Mega chỉ tính Mega tháng hiện tại (không có dữ liệu Mega tách riêng các tháng trước).</div>
+<div class="section-label">TREND GMV THEO THÁNG</div>
+<div class="card" style="padding:16px 10px 12px;">
+<svg viewBox="0 0 460 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+<polyline points="40,69.65532679135312" fill="none" stroke="#ee4d2d" stroke-width="2.5"/><polyline points="40,172.064413116" fill="none" stroke="#69C9D0" stroke-width="2.5"/><polyline points="40,239.8735944944" fill="none" stroke="#1877f2" stroke-width="2.5"/>
+<circle cx="40" cy="69.65532679135312" r="3" fill="#0a0e1a" stroke="#ee4d2d" stroke-width="2"/><circle cx="40" cy="172.064413116" r="3" fill="#0a0e1a" stroke="#69C9D0" stroke-width="2"/><circle cx="40" cy="239.8735944944" r="3" fill="#0a0e1a" stroke="#1877f2" stroke-width="2"/>
+<text x="40" y="61.65532679135312" text-anchor="middle" font-size="9" font-weight="700" fill="#ee4d2d">77B*</text><text x="40" y="164.064413116" text-anchor="middle" font-size="9" font-weight="700" fill="#69C9D0">31B*</text><text x="40" y="231.8735944944" text-anchor="middle" font-size="9" font-weight="700" fill="#1877f2">0B*</text>
+<text x="40" y="258" text-anchor="middle" font-size="9" fill="#475569">T1*</text>
+</svg></div>
+</div>
+<div id="tab-daily" class="tab-content">
+<div class="section-label">DAILY TIMELINE (confirmed)</div>
+<div class="card" style="padding:14px 16px;"><div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">21/07</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:34.486071605714294%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.41B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">22/07</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:27.247319891428575%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.91B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">23/07</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:27.67044915142857%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.94B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">24/07</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:21.495050365714285%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.50B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">25/07</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:26.106691565714286%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.83B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">26/07</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:30.303413822857145%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.12B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">27/07</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:19.700616242857144%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.38B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">28/07</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:23.091856022857147%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.62B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">29/07</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:34.05124666857143%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.38B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">30/07</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:35.99622562285714%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.52B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">31/07</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:35.69495665714285%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.50B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">01/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:36.77518654857143%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.57B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">02/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:33.60468740571429%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.35B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">03/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:42.6473892%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.99B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">04/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:46.10554282571429%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">3.23B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">05/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:28.711271948571426%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.01B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">06/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:25.585629805714287%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.79B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">07/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:28.173765211428574%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.97B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">08/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:28.173765211428574%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.97B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">09/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:14.153161714285714%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">991M</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">10/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:55.195794854285715%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">3.86B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">11/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:35.59886283714286%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.49B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">12/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:27.168678251428567%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.90B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">13/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:26.68647761142858%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.87B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">14/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:28.68995817195721%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.01B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">15/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:67.01428571428572%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">4.69B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">16/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:32.250593748829935%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.26B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">17/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:29.340494200000002%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.05B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">18/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:42.710521560000004%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.99B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">19/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:37.561914200000004%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.63B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">20/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:57.3636824542857%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">4.02B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">21/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:26.484647119999998%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.85B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">22/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:26.305440685714288%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.84B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">23/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:23.375364400000002%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.64B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">24/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:33.71638830285714%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.36B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">25/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:41.07575772571428%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.88B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">26/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:27.94093323463272%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.96B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">27/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:25.060447005714288%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.75B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">28/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:24.70086198857143%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.73B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">29/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:21.36987621714286%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.50B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">30/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:22.939992205714287%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.61B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">31/08</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:11.426799714285716%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">800M</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">01/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:34.274384160000004%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.40B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">02/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:41.58574212571429%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.91B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">03/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:35.5708850860764%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.49B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">04/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:36.58434131428571%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.56B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">05/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:23.97297825142857%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.68B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">06/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:23.48071307428571%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.64B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">07/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:21.456797725714285%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.50B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">08/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:63.9779212%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">4.48B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">09/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:100%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">20.70B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">10/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:100%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">22.51B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">11/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:28.356805588571426%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.98B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">12/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:22.03207294857143%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.54B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">13/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:20.40383997714286%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.43B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">14/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:25.834895582857147%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.81B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">15/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:22.623437371428572%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.58B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">16/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:25.853080194285717%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.81B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">17/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:47.972748988571425%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">3.36B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">18/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:22.921490194285713%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.60B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">19/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:21.965062457142857%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.54B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">20/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:31.55577459142857%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.21B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">21/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:21.768656354285714%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.52B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">22/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:19.888227908571427%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.39B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">23/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:24.127250845714286%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.69B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">24/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:31.18029063428572%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.18B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">25/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:34.97153912571429%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.45B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">26/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:18.86552732%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.32B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">27/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:28.14952875428571%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.97B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">28/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:24.492146545714284%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.71B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">29/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:21.939036014285712%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.54B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">30/09</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:11.027500300000002%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">772M</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">01/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:26.52954512%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.86B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">02/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:23.372206732428573%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.64B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">03/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:19.979023649571424%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.40B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">04/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:32.198958435142856%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.25B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">05/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:33.91816141314286%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.37B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">06/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:29.603528056000002%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.07B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">07/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:29.37651136114286%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.06B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">08/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:22.116190568%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.55B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">09/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:47.93423035957143%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">3.36B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">10/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:100%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">17.09B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">11/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:100%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">16.39B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">12/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:29.988396733000002%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.10B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">13/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:26.061389827857145%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.82B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">14/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:28.398071042571427%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.99B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">15/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:40.52451634757143%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.84B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">16/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:32.231193358571424%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.26B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">17/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:28.076676051571432%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.97B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">18/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:29.041741696857144%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.03B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">19/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:29.493562403857137%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.06B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">20/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:39.994704451428575%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.80B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">21/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:29.254937437142857%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.05B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">22/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:28.129594065714286%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.97B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">23/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:26.048780959999995%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.82B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">24/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:27.01827513142857%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.89B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">25/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:35.77954772857143%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.50B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">26/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:27.253855202857142%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.91B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">27/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:26.123248085714284%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.83B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">28/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:25.66453112285714%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.80B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">29/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:27.33524225142857%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.91B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">30/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:21.301092385714288%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.49B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">31/10</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:14.033225499999999%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">982M</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">01/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:18.05292692857143%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.26B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">02/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:32.86058100571429%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.30B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">03/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:25.64104153142857%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.79B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">04/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:25.81584385142857%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.81B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">05/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:26.28997184857143%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.84B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">06/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:35.51232568571429%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.49B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">07/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:38.46783577142857%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.69B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">08/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:31.14457894571428%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.18B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">09/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:34.43103868285714%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.41B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">10/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:44.80221514%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">3.14B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">11/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:100%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">18.00B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">12/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:100%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">56.08B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">13/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:100%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">64.90B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">14/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:63.32295892571429%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">4.43B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">15/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:45.836319%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">3.21B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">16/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:39.093503985714285%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.74B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">17/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:32.656077774285706%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.29B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">18/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:25.014625062857142%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.75B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">19/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:23.703187085714287%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.66B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">20/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:27.622214994285716%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.93B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">21/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:26.90379888%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.88B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">22/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:25.649507774285713%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.80B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">23/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:0%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">0</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">24/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:0%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">0</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">25/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:0%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">0</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">26/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:0%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">0</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">27/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:0%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">0</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">28/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:0%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">0</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">29/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:0%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">0</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">30/11</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:19.462682028571425%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.36B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">01/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:29.79037169714286%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.09B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">02/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:27.942986485714282%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.96B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">03/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:23.21202989142857%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.62B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">04/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:23.792667365714284%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.67B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">05/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:22.741514931428572%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.59B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">06/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:35.409608822857145%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.48B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">07/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:39.97311561714286%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.80B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">08/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:35.376080754285724%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.48B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">09/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:32.90405422285714%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.30B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">10/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:99.16287637714287%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">6.94B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">11/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:100%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">10.25B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">12/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:100%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">19.37B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">13/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:100%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">53.84B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">14/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:19.489353299999998%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.36B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">15/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:19.662358728571427%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.38B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">16/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:17.761890212321678%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.24B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">17/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:20.9278855256545%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.46B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">18/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:18.441200109780056%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.29B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">19/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:19.883572587844302%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.39B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">20/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:27.828380459394587%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.95B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">21/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:19.38029713491368%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.36B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">22/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:20.74529690328315%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.45B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">23/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:20.630877473444016%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.44B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">24/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:23.743095236440354%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.66B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">25/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:28.121111925457686%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.97B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">26/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:19.687011988757813%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.38B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">27/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:21.767201545215308%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.52B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">28/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:22.61042872959898%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.58B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">29/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:19.62450481428571%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">1.37B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">30/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:30.712987100630055%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.15B</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+<span style="width:56px;color:#94a3b8;font-size:11px;font-weight:600;">31/12</span>
+<div style="flex:1;background:#1e293b;border-radius:3px;height:14px;position:relative;overflow:hidden;"><div style="background:#3b82f6;height:100%;width:31.379084292495456%;border-radius:3px;"></div></div>
+<span style="width:58px;text-align:right;color:#94a3b8;font-size:11px;font-weight:700;">2.20B</span>
+</div></div>
+</div>
+<div id="tab-adset" class="tab-content"><div class="section-label" style="color:#1877f2;">Facebook</div>
+<div class="card" style="overflow-x:auto;"><table><thead><tr><th>Channel</th><th>MTD</th><th>Plan</th><th>%</th></tr></thead><tbody><tr><td>[HO] HannahOlala_SALE</td><td>57M</td><td>35.00B</td><td style="color:#22c55e;">0.2%</td></tr></tbody></table></div>
+<div class="section-label" style="color:#69C9D0;">TikTok</div>
+<div class="card" style="overflow-x:auto;"><table><thead><tr><th>Channel</th><th>MTD</th><th>Plan</th><th>%</th></tr></thead><tbody><tr><td>[HO] TikTok_Live</td><td>22.65B</td><td>33.50B</td><td style="color:#22c55e;">67.6%</td></tr>
+<tr><td>[HO] TikTok_Video</td><td>2.16B</td><td>2.20B</td><td style="color:#22c55e;">98.3%</td></tr>
+<tr><td>[MCN] TikTok_Video</td><td>2.82B</td><td>3.00B</td><td style="color:#22c55e;">93.9%</td></tr>
+<tr><td>[MCN] TikTok_Live</td><td>3.25B</td><td>3.30B</td><td style="color:#22c55e;">98.3%</td></tr></tbody></table></div>
+<div class="section-label" style="color:#ee4d2d;">Shopee</div>
+<div class="card" style="overflow-x:auto;"><table><thead><tr><th>Channel</th><th>MTD</th><th>Plan</th><th>%</th></tr></thead><tbody><tr><td>[HO] LIVE SPIKE</td><td>5.61B</td><td>9.45B</td><td style="color:#22c55e;">59.4%</td></tr>
+<tr><td>[HO] LIVE BAU</td><td>8.83B</td><td>15.78B</td><td style="color:#22c55e;">56.0%</td></tr>
+<tr><td>[HO] VIDEO</td><td>3.28B</td><td>8.32B</td><td style="color:#22c55e;">39.4%</td></tr>
+<tr><td>[Olala] LIVE SPIKE</td><td>42.28B</td><td>90.46B</td><td style="color:#22c55e;">46.7%</td></tr>
+<tr><td>Olala] LIVE BAU</td><td>14.33B</td><td>9.69B</td><td style="color:#22c55e;">147.8%</td></tr>
+<tr><td>[Olala] VIDEO</td><td>483M</td><td>1.15B</td><td style="color:#22c55e;">41.8%</td></tr>
+<tr><td>[MCN] LIVE SPIKE</td><td>505M</td><td>803M</td><td style="color:#22c55e;">62.9%</td></tr>
+<tr><td>[MCN] LIVE BAU</td><td>2.03B</td><td>3.14B</td><td style="color:#22c55e;">64.5%</td></tr>
+<tr><td>[MCN] VIDEO</td><td>85M</td><td>57M</td><td style="color:#22c55e;">150.8%</td></tr></tbody></table></div></div>
+<div id="tab-detail" class="tab-content"><div class="card" style="margin:0 20px 16px;">
+<div style="height:3px;background:#ee4d2d;border-radius:14px 14px 0 0;"></div>
+<div style="padding:18px 18px 16px;">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+<div style="font-size:15px;font-weight:800;color:#ee4d2d;">Shopee</div>
+<div style="background:#1a2a45;border:1px solid #2d4a7a;color:#60a5fa;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;">share 71.5%</div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;">
+<div><div style="font-size:32px;font-weight:900;color:#22c55e;">55.8%</div><div style="font-size:10px;color:#475569;">% Đạt plan</div></div>
+<div style="text-align:right;"><div style="font-size:20px;font-weight:800;color:#22c55e;">RR 1729%</div><div style="font-size:10px;color:#475569;">Run Rate</div></div>
+</div>
+<div style="font-size:12px;color:#94a3b8;margin:10px 0 4px;">77.43B / 138.84B</div>
+<div class="minibar"><div class="minibar-fill" style="width:55.767221955372534%;background:#22c55e;"></div></div>
+<div style="font-size:11px;color:#475569;margin-top:8px;">Còn lại 61.41B · Cần 1.98B/ngày (31 ngày)</div>
+<div style="margin-top:14px;border-top:1px solid #1e293b;padding-top:12px;"><div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;">[HO] LIVE SPIKE — 59.4%</div>
+<div class="minibar" style="margin-bottom:10px;"><div class="minibar-fill" style="width:59.37448816905329%;background:#22c55e;"></div></div>
+<div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;">[HO] LIVE BAU — 56.0%</div>
+<div class="minibar" style="margin-bottom:10px;"><div class="minibar-fill" style="width:55.9716342368514%;background:#22c55e;"></div></div>
+<div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;">[HO] VIDEO — 39.4%</div>
+<div class="minibar" style="margin-bottom:10px;"><div class="minibar-fill" style="width:39.44745082821252%;background:#22c55e;"></div></div>
+<div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;">[Olala] LIVE SPIKE — 46.7%</div>
+<div class="minibar" style="margin-bottom:10px;"><div class="minibar-fill" style="width:46.744710633802875%;background:#22c55e;"></div></div>
+<div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;">Olala] LIVE BAU — 147.8% (cap)</div>
+<div class="minibar" style="margin-bottom:10px;"><div class="minibar-fill" style="width:100%;background:#22c55e;"></div></div>
+<div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;">[Olala] VIDEO — 41.8%</div>
+<div class="minibar" style="margin-bottom:10px;"><div class="minibar-fill" style="width:41.82499854738001%;background:#22c55e;"></div></div>
+<div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;">[MCN] LIVE SPIKE — 62.9%</div>
+<div class="minibar" style="margin-bottom:10px;"><div class="minibar-fill" style="width:62.941813507452224%;background:#22c55e;"></div></div>
+<div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;">[MCN] LIVE BAU — 64.5%</div>
+<div class="minibar" style="margin-bottom:10px;"><div class="minibar-fill" style="width:64.54406434575768%;background:#22c55e;"></div></div>
+<div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;">[MCN] VIDEO — 150.8% (cap)</div>
+<div class="minibar" style="margin-bottom:10px;"><div class="minibar-fill" style="width:100%;background:#22c55e;"></div></div></div>
+</div></div>
+<div class="card" style="margin:0 20px 16px;">
+<div style="height:3px;background:#69C9D0;border-radius:14px 14px 0 0;"></div>
+<div style="padding:18px 18px 16px;">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+<div style="font-size:15px;font-weight:800;color:#69C9D0;">TikTok</div>
+<div style="background:#1a2a45;border:1px solid #2d4a7a;color:#60a5fa;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;">share 28.5%</div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;">
+<div><div style="font-size:32px;font-weight:900;color:#22c55e;">73.5%</div><div style="font-size:10px;color:#475569;">% Đạt plan</div></div>
+<div style="text-align:right;"><div style="font-size:20px;font-weight:800;color:#22c55e;">RR 2279%</div><div style="font-size:10px;color:#475569;">Run Rate</div></div>
+</div>
+<div style="font-size:12px;color:#94a3b8;margin:10px 0 4px;">30.88B / 42.00B</div>
+<div class="minibar"><div class="minibar-fill" style="width:73.52336242857143%;background:#22c55e;"></div></div>
+<div style="font-size:11px;color:#475569;margin-top:8px;">Còn lại 11.12B · Cần 359M/ngày (31 ngày)</div>
+<div style="margin-top:14px;border-top:1px solid #1e293b;padding-top:12px;"><div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;">[HO] TikTok_Live — 67.6%</div>
+<div class="minibar" style="margin-bottom:10px;"><div class="minibar-fill" style="width:67.62666156716418%;background:#22c55e;"></div></div>
+<div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;">[HO] TikTok_Video — 98.3%</div>
+<div class="minibar" style="margin-bottom:10px;"><div class="minibar-fill" style="width:98.34811386363637%;background:#22c55e;"></div></div>
+<div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;">[MCN] TikTok_Video — 93.9%</div>
+<div class="minibar" style="margin-bottom:10px;"><div class="minibar-fill" style="width:93.858395%;background:#22c55e;"></div></div>
+<div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;">[MCN] TikTok_Live — 98.3%</div>
+<div class="minibar" style="margin-bottom:10px;"><div class="minibar-fill" style="width:98.34758303030303%;background:#22c55e;"></div></div></div>
+</div></div>
+<div class="card" style="margin:0 20px 16px;">
+<div style="height:3px;background:#1877f2;border-radius:14px 14px 0 0;"></div>
+<div style="padding:18px 18px 16px;">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+<div style="font-size:15px;font-weight:800;color:#1877f2;">Facebook</div>
+<div style="background:#1a2a45;border:1px solid #2d4a7a;color:#60a5fa;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;">share 0.1%</div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;">
+<div><div style="font-size:32px;font-weight:900;color:#22c55e;">0.2%</div><div style="font-size:10px;color:#475569;">% Đạt plan</div></div>
+<div style="text-align:right;"><div style="font-size:20px;font-weight:800;color:#ef4444;">RR 5%</div><div style="font-size:10px;color:#475569;">Run Rate</div></div>
+</div>
+<div style="font-size:12px;color:#94a3b8;margin:10px 0 4px;">57M / 35.00B</div>
+<div class="minibar"><div class="minibar-fill" style="width:0.16416299428571426%;background:#22c55e;"></div></div>
+<div style="font-size:11px;color:#475569;margin-top:8px;">Còn lại 34.94B · Cần 1.13B/ngày (31 ngày)</div>
+<div style="margin-top:14px;border-top:1px solid #1e293b;padding-top:12px;"><div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:8px;">[HO] HannahOlala_SALE — 0.2%</div>
+<div class="minibar" style="margin-bottom:10px;"><div class="minibar-fill" style="width:0.16416299428571426%;background:#22c55e;"></div></div></div>
+</div></div></div>
+<script>function go(id,el){document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');el.classList.add('active');}</script>
+</body></html>
